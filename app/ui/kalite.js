@@ -24,7 +24,7 @@
   const FPS = [['kaynak', 'Aynı'], ['30', '30'], ['60', '60'], ['90', '90'], ['120', '120'], ['ozel', 'Özel']];
   const fmt = s => { s = Math.max(0, s || 0); return `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`; };
 
-  Q.load = async (path, opts) => {
+  Q.load = async (path, opts, quiet) => {
     try {
       const r = await KS.api('/api/kalite/info?path=' + encodeURIComponent(path));
       if (Q.brush) { Q.brush = null; mask = null; bBox.hidden = true; }
@@ -34,8 +34,15 @@
       const t = $('#kqT'); t.max = Math.max(.1, r.duration - .05).toFixed(2); t.value = Math.min(r.duration / 3, r.duration).toFixed(2); KS.paintRange(t);
       $('#kqDur').textContent = fmt(r.duration);
       $('#kqEmpty').hidden = true;
-      Q.renderSide(); Q.preview();
-    } catch (e) { KS.toast(KS.esc(e.message), 'err'); }
+      Q.renderSide(); Q.preview(); Q.remember();
+    } catch (e) { if (!quiet) KS.toast(KS.esc(e.message), 'err'); }
+  };
+  // son açılan video/fotoğraf ve ayarları: program kapanıp açılınca geri gelir
+  let remT;
+  Q.remember = () => { clearTimeout(remT); remT = setTimeout(() => { if (Q.src && Q.src.path) KS.api('/api/settings', { kalite_son: { path: Q.src.path, opts: Q.opts } }).then(r => { KS.state.settings = r; }).catch(() => { }); }, 600); };
+  Q.restore = () => {
+    if (Q._restored || Q.src) return; Q._restored = true;
+    const s = (KS.state.settings || {}).kalite_son; if (s && s.path) Q.load(s.path, s.opts, true);
   };
   $('#kqPick').onclick = async () => { try { const f = await KS.api('/api/pick_any', {}); if (f && f.path) { if (f.kind && f.kind !== 'video' && f.kind !== 'image') return KS.toast('Bir video ya da fotoğraf seç', 'err'); Q.load(f.path); } } catch (e) { KS.toast(KS.esc(e.message), 'err'); } };
 
@@ -126,6 +133,7 @@
       <small class="kq-note">Yapay zekâ seçtiğin boyuta göre kendisi 2x, 3x ya da 4x çalışır.</small>`;
   };
   Q.renderSide = () => {
+    if (Q.remember) Q.remember();
     const o = Q.opts, el = $('#kqSide');
     if (!o) { el.innerHTML = ''; return; }
     Object.keys(DEF).forEach(k => { if (o[k] === undefined) o[k] = DEF[k]; });
@@ -237,7 +245,7 @@
 
   /* --- önizleme --- */
   let pvT = null, pvN = 0;
-  Q.previewSoon = () => { clearTimeout(pvT); pvT = setTimeout(Q.preview, 450); };
+  Q.previewSoon = () => { clearTimeout(pvT); pvT = setTimeout(Q.preview, 450); Q.remember(); };
   Q.preview = async () => {
     if (!Q.src) return;
     const n = ++pvN, t = Q.src.image ? 0 : +$('#kqT').value;

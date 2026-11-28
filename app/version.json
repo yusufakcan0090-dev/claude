@@ -1,7 +1,8 @@
 {
- "version": "1.13.21",
+ "version": "1.13.22",
  "date": "2026-11-28",
  "notes": [
+  "Kalite: program kapanıp açılınca son açtığın video/fotoğraf ve ayarları geri geliyor",
   "Kalite → Renk ve görüntü: Hazır renkler (Canlı anime, Doğal, Sinematik, Sıcak, Soğuk, Soluk film, Siyah-beyaz). Sadece rengi değiştirir; seçmek zorunlu değil, tekrar basınca kalkar ve eski ayarlar geri gelir",
   "Kalite sayfasına gelince bütün ayar grupları kapalı açılıyor (düzenli liste)",
   "Kalite: \"Kaliteyi Artır\" düğmesi önizlemenin altına taşındı (tahmini süre ve Varsayılana döndür ile yan yana)",

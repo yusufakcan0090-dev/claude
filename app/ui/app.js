@@ -65,7 +65,7 @@ KS.go = page => {
   KS.page = page;
   document.body.classList.toggle('on-editor', page === 'editor');
   document.body.classList.toggle('on-kalite', page === 'kalite');
-  if (page === 'kalite' && KS.kalite) KS.kalite.loadYarim();
+  if (page === 'kalite' && KS.kalite) { KS.kalite.loadYarim(); KS.kalite.restore && KS.kalite.restore(); }
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   (KS.hooks.page || []).forEach(f => { try { f(page); } catch (e) { console.error(e); } });
   $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
