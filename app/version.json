@@ -1,7 +1,8 @@
 {
- "version": "1.13.19",
+ "version": "1.13.20",
  "date": "2026-11-28",
  "notes": [
+  "Kalite sayfasına gelince bütün ayar grupları kapalı açılıyor (düzenli liste)",
   "Kalite: \"Kaliteyi Artır\" düğmesi önizlemenin altına taşındı (tahmini süre ve Varsayılana döndür ile yan yana)",
   "İndirme: yedek indirme yolu da artık duraklatılabiliyor",
   "Editör: dikey 4K (2160×3840) dışa aktarma artık takılmadan oynuyor (bu boyutta otomatik H.265)",

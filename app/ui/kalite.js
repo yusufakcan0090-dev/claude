@@ -55,7 +55,7 @@
   Q.DEF = DEF;
   const NOPV = new Set(['crf_ozel', 'crf', 'enc_hiz', 'ses_kbps', 'tile', 'bit10', 'ozel_fps', 'titreme', 'kayipsiz', 'fps', 'fps_ai', 'kalite', 'codec', 'bas', 'bit', 'ses', 'ses_temizle', 'ses_dengele']);
   const chk = (key, label) => `<label class="ae-chk kq-chk"><input type="checkbox" data-c="${key}" ${Q.opts[key] ? 'checked' : ''}>${label}</label>`;
-  Q.open = Q.open || { boyut: true, ai: true, net: true, gorsel: true };
+  Q.open = Q.open || {};  // sayfa açılınca bütün gruplar kapalı
   /* her grubun kendi ayarları: "Sıfırla" sadece o grubu varsayılana döndürür */
   const GKEYS = { boyut: ['hedef', 'ozel_w', 'ozel_h'], ai: ['model', 'ai_guc', 'bicim'], yuz: ['yuz', 'yuz_model', 'yuz_guc'],
     net: ['supersample', 'keskin', 'detay', 'gurultu', 'yumusat', 'titreme', 'blok', 'bant'],

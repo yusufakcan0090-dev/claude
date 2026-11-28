@@ -61,6 +61,7 @@ document.addEventListener('input', e => { if (e.target.type === 'range') KS.pain
 
 /* ---------- sayfalar ---------- */
 KS.go = page => {
+  const prev = KS.page;
   KS.page = page;
   document.body.classList.toggle('on-editor', page === 'editor');
   document.body.classList.toggle('on-kalite', page === 'kalite');
@@ -70,7 +71,7 @@ KS.go = page => {
   $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
   if (page === 'settings') KS.renderSettings();
   if (page === 'editor' && KS.editor) KS.editor.onShow();
-  if (page === 'kalite' && KS.kalite) setTimeout(KS.kalite.layout, 30);
+  if (page === 'kalite' && KS.kalite) { if (prev !== 'kalite') { KS.kalite.open = {}; KS.kalite.src && KS.kalite.renderSide && KS.kalite.renderSide(); } setTimeout(KS.kalite.layout, 30); }  // sayfaya gelince bütün gruplar kapalı
 };
 $$('.nav-btn[data-page]').forEach(b => b.onclick = () => KS.go(b.dataset.page));
 document.addEventListener('click', e => { const g = e.target.closest('[data-goto]'); if (g) KS.go(g.dataset.goto); });
