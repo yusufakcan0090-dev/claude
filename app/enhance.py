@@ -145,6 +145,8 @@ FACE_URLS = {"gfpgan": "https://huggingface.co/Neus/GFPGANv1.4/resolve/main/GFPG
              "yunet": "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"}
 CHUNK = 240  # bir seferde işlenen kare (disk dolmasın)
 OVERLAP = 6  # RIFE: parça sonuna eklenen kare (geçişte takılma olmasın)
+RIFE_V = 3  # ara kare yöntemi sürümü (değişince yarım işlerin parçaları yeniden yapılır)
+RIFE_BATCH = 480  # RIFE bir seferde en fazla bu kadar kare üretir (disk dolmasın)
 
 
 def _frame_diffs(d, X, count):
@@ -197,78 +199,125 @@ def rife_plan(diffs, total, n, start, mult, small=None):
     cuts = [is_cut(anchors[j + 1]) for j in range(len(anchors) - 1)]
     # aynı kare çifti: sadece birebir aynıysa RIFE atlanır (yavaş hareket asla dondurulmaz)
     holds = [anchors[j + 1] - anchors[j] == 1 and diffs[anchors[j]] < 0.0004 for j in range(len(anchors) - 1)]
-    # tüm aralık boyları (1, 2, 3 kare) için ara kareler doğru zamana düşmeli; yoksa aynı kare iki kez çıkar (takılma)
-    from fractions import Fraction
-    gs = sorted({anchors[j + 1] - anchors[j] for j in range(len(anchors) - 1) if not holds[j] and not cuts[j] and anchors[j + 1] - anchors[j] <= 3}) or [1]
-    p = Fraction(mult).limit_denominator(100).numerator  # çıkış kareleri kaynakta 1/p adımlarla düşer
-
-    def err(c, g):  # en kötü zaman hatası, çıkış karesi cinsinden
-        n = p * g
-        return max(abs(m * c / n - math.floor(m * c / n + .5)) for m in range(min(n, 400))) * g * mult / c
-    F = 16
-    for c in range(max(2, math.ceil(mult * min(gs) - 1e-6)), 17):
-        if all(err(c, g) < .25 for g in gs):
-            F = c
-            break
     items = []
     k0 = math.ceil(start * mult - 1e-6)
     k1 = math.ceil((start + n) * mult - 1e-6)
     import bisect
     for k in range(k0, k1):
         s = min(k / mult - start, total - 1)
-        j = max(0, min(len(anchors) - 2, bisect.bisect_right(anchors, s) - 1)) if len(anchors) > 1 else 0
         if len(anchors) < 2:
-            items.append(("src", min(total - 1, int(round(s)))))
+            items.append(("src", min(total - 1, int(math.floor(s + .5)))))
             continue
+        j = max(0, min(len(anchors) - 2, bisect.bisect_right(anchors, s) - 1))
         pa, pb = anchors[j], anchors[j + 1]
         u = max(0.0, min(1.0, (s - pa) / (pb - pa)))
-        q = int(math.floor(u * F + .5))
-        if q == 0 or holds[j]:
+        if u < 1e-6 or holds[j]:
             items.append(("src", pa))
-        elif q == F:
+        elif u > 1 - 1e-6:
             items.append(("src", pb))
         elif cuts[j]:  # kesmede karıştırma yok: en yakın gerçek kare
-            items.append(("src", min(total - 1, int(math.floor(s + 0.5)))))
+            items.append(("src", min(total - 1, int(math.floor(s + .5)))))
         else:
-            items.append(("rife", j * F + q + 1))
-    return anchors, F, items
+            items.append(("ara", j, u))
+    return anchors, items
+
+
+def rife_steps(mult, g):
+    """g kare aralıklı çiftler için RIFE bölme sayısı: ara kareler doğru zamana düşsün, iki kez aynı kare çıkmasın."""
+    import math
+    from fractions import Fraction
+    p = Fraction(mult).limit_denominator(100).numerator  # çıkış kareleri kaynakta 1/p adımlarla düşer
+
+    def err(c):  # en kötü zaman hatası, çıkış karesi cinsinden
+        n = p * g
+        return max(abs(m * c / n - math.floor(m * c / n + .5)) for m in range(min(n, 400))) * g * mult / c
+    for c in range(max(2, math.ceil(mult * g - 1e-6)), 17):
+        if err(c) < .25:
+            return c
+    return 16
 
 
 def _rife_chunk(job, tools, cur, work, X, QV, start, n, total, mult, height, sp, msg):
     """Bir parçanın karelerinden hedef FPS'e eşit aralıklı kareler üretir. Dönen: çıkış klasörü."""
+    import math
     diffs, small = _frame_diffs(cur, X, total)
-    anchors, F, items = rife_plan(diffs, total, n, start, mult, small)
+    anchors, items = rife_plan(diffs, total, n, start, mult, small)
     rin, rout, dout = work / "rin", work / "rout", work / "fps"
     for d in (rin, rout, dout):
         shutil.rmtree(d, ignore_errors=True)
         d.mkdir()
-    need = any(t == "rife" for t, _ in items)
-    if need:
-        for i, fr in enumerate(anchors):
-            shutil.copyfile(cur / f"{fr + 1:08d}.{X}", rin / f"{i + 1:08d}.{X}")
-        want = len(anchors) * F
-        err = ""
-        for exe, model in tools:
-            shutil.rmtree(rout, ignore_errors=True)
-            rout.mkdir()
-            cmd = [str(exe), "-i", str(rin), "-o", str(rout), "-m", model, "-n", str(want), "-f", f"%08d.{X}"]
-            if height > 1500:
-                cmd.append("-u")  # büyük karelerde hızlı harekette daha doğru
-            code, err = _run_watch(cmd, job, rout, want, *sp, msg, cwd=str(exe.parent))
-            if code == 0 and _count(rout) >= want - 1:
-                break
-        else:
-            raise RuntimeError("Akıcılaştırma (RIFE) başarısız: " + err[-250:])
-    for i, (t, v) in enumerate(items):
-        src = cur / f"{v + 1:08d}.{X}" if t == "src" else rout / f"{v:08d}.{X}"
-        if not src.exists():
-            src = cur / f"{min(total, anchors[min(len(anchors) - 1, (v - 1) // F)] + 1):08d}.{X}"
+    src_of = lambda fr: cur / f"{min(total - 1, max(0, fr)) + 1:08d}.{X}"  # noqa: E731
+
+    def put(src, i):
         dst = dout / f"{i + 1:08d}.{X}"
         try:
             os.link(src, dst)
         except Exception:
             shutil.copyfile(src, dst)
-    shutil.rmtree(rin, ignore_errors=True)
+    # ara kareler: çiftler aralık boyuna göre gruplanır, her grup kendi bölme sayısıyla tek seferde işlenir
+    need = {}  # (g) -> {(j, q): [çıkış sırası]}
+    for i, it in enumerate(items):
+        if it[0] == "src":
+            put(src_of(it[1]), i)
+            continue
+        _, j, u = it
+        g = anchors[j + 1] - anchors[j]
+        F = rife_steps(mult, g)
+        q = int(math.floor(u * F + .5))
+        if q <= 0 or q >= F:
+            put(src_of(anchors[j] if q <= 0 else anchors[j + 1]), i)
+            continue
+        need.setdefault(g, {}).setdefault((j, q), []).append(i)
+    total_work = sum(len({j for j, _ in d}) * 2 * rife_steps(mult, g) for g, d in need.items()) or 1
+    done_work = 0
+    for g, want_map in need.items():
+        F = rife_steps(mult, g)
+        # girdi dizisi: bu gruptaki çiftlerin kareleri (bitişik çiftler kareyi paylaşır)
+        seq, pos = [], {}
+        for j in sorted({j for j, _ in want_map}):
+            if not (seq and seq[-1] == anchors[j]):
+                seq.append(anchors[j])
+            pos[j] = len(seq) - 1
+            seq.append(anchors[j + 1])
+        # disk dolmasın: dizi parçalara bölünür (her parçada en fazla ~480 kare üretilir)
+        B = max(2, RIFE_BATCH // F)
+        s0 = 0
+        while s0 < len(seq) - 1:
+            s1 = min(len(seq) - 1, s0 + B)
+            here = {k: v for k, v in want_map.items() if s0 <= pos[k[0]] < s1}
+            if here:
+                for d in (rin, rout):
+                    shutil.rmtree(d, ignore_errors=True)
+                    d.mkdir()
+                for i2, fr in enumerate(seq[s0:s1 + 1]):
+                    try:
+                        os.link(src_of(fr), rin / f"{i2 + 1:08d}.{X}")
+                    except Exception:
+                        shutil.copyfile(src_of(fr), rin / f"{i2 + 1:08d}.{X}")
+                want = (s1 - s0 + 1) * F
+                lo, hi = sp[0] + (sp[1] - sp[0]) * done_work / total_work, sp[0] + (sp[1] - sp[0]) * min(1, (done_work + want) / total_work)
+                err = ""
+                for exe, model in tools:
+                    shutil.rmtree(rout, ignore_errors=True)
+                    rout.mkdir()
+                    cmd = [str(exe), "-i", str(rin), "-o", str(rout), "-m", model, "-n", str(want), "-f", f"%08d.{X}"]
+                    if height > 1500:
+                        cmd.append("-u")  # büyük karelerde hızlı harekette daha doğru
+                    code, err = _run_watch(cmd, job, rout, want, lo, hi, msg, cwd=str(exe.parent))
+                    if code == 0 and _count(rout) >= want - 1:
+                        break
+                else:
+                    raise RuntimeError("Akıcılaştırma (RIFE) başarısız: " + err[-250:])
+                done_work += want
+                for (j, q), outs in here.items():
+                    f = rout / f"{(pos[j] - s0) * F + q + 1:08d}.{X}"
+                    if not f.exists():  # beklenmedik: en yakın gerçek kare
+                        f = src_of(anchors[j] if q * 2 < F else anchors[j + 1])
+                    for i in outs:
+                        put(f, i)
+            s0 = s1
+    for d in (rin, rout):
+        shutil.rmtree(d, ignore_errors=True)
     return dout
 
 
@@ -896,8 +945,12 @@ def process(job, path, opts, resume=None):
         shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True, exist_ok=True)
     done = set(state.get("done") or [])
-    if use_ai != state.get("use_ai", use_ai) or use_face != state.get("use_face", use_face) or use_rife != state.get("use_rife", use_rife) or (use_rife and state.get("rife_v", 1 if state else 2) != 2):
-        done = set()  # araçlar değiştiyse parçalar uyumsuz olur
+    # H.264 bu boyutun üstünü çoğu bilgisayarda ekran kartıyla çözemez: video takılır. Büyük çıktılar H.265 olur.
+    if o.get("codec") != "h265" and (W > 4096 or H > 2304):
+        o["codec"] = "h265"
+    if (use_ai != state.get("use_ai", use_ai) or use_face != state.get("use_face", use_face) or use_rife != state.get("use_rife", use_rife)
+            or (use_rife and state.get("rife_v", 1 if state else RIFE_V) != RIFE_V) or o["codec"] != state.get("codec", ((state.get("opts") or {}).get("codec") or "h264") if state else o["codec"])):
+        done = set()  # araçlar / biçim değiştiyse parçalar uyumsuz olur (eski hatalı parçalar da yeniden yapılır)
 
     chunk_size = {"v": state.get("chunk")}
 
@@ -905,13 +958,10 @@ def process(job, path, opts, resume=None):
         try:
             (work / "durum.json").write_text(json.dumps({"path": str(path), "opts": opts, "done": sorted(done), "total": total_chunks, "chunk": chunk_size["v"],
                                                          "progress": round(progress, 4), "use_ai": use_ai, "use_face": use_face,
-                                                         "use_rife": use_rife, "rife_v": 2}), "utf-8")
+                                                         "use_rife": use_rife, "rife_v": RIFE_V, "codec": o["codec"]}), "utf-8")
         except Exception:
             pass
 
-    # H.264 bu boyutun üstünü çoğu bilgisayarda ekran kartıyla çözemez: video takılır. Büyük çıktılar H.265 olur.
-    if o.get("codec") != "h265" and (W > 4096 or H > 2304):
-        o["codec"] = "h265"
     enc = encoder_args(o) + ["-color_range", "tv"]
     af = audio_filters(o)
     aud = (["-c:a", "aac", "-b:a", f'{int(o.get("ses_kbps") or 192)}k'] + (["-af", af] if af else [])) if o.get("ses", True) else ["-an"]
@@ -995,7 +1045,6 @@ def process(job, path, opts, resume=None):
             pc["t0"] = pc["t0"] if pc["t0"] is not None else pc["cur"]
             pc["left"] = sum(1 for c in range(ci, len(chunks)) if c not in done)
             span = lambda x, y: (lo + (hi - lo) * x, lo + (hi - lo) * y)  # noqa: E731
-            label = f"Parça {ci + 1}/{len(chunks)}"
             job.extra["parca"] = f"{ci + 1} / {len(chunks)}"
             d_in, d_up, d_mid, d_fps = (work / x for x in ("in", "up", "mid", "fps"))
             for d in (d_in, d_up, d_mid, d_fps):

@@ -536,7 +536,11 @@ def web_preview(path):
     v_ok, a_ok = vc in ("h264", "vp9", "av1", None), ac in ("aac", "mp3", "opus", None)
     if mp4 and v_ok and a_ok:
         return path
-    out = ONIZLEME / ("web_" + hashlib.sha1(path.encode("utf-8")).hexdigest()[:14] + ".mp4")
+    try:
+        mt = str(int(Path(path).stat().st_mtime))
+    except Exception:
+        mt = ""
+    out = ONIZLEME / ("web_" + hashlib.sha1((path + "|" + mt).encode("utf-8")).hexdigest()[:14] + ".mp4")  # dosya değişince yeniden yapılır
     with _WEB_LOCK:
         if out.exists() and out.stat().st_size > 0:
             return str(out)

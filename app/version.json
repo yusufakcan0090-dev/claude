@@ -1,7 +1,10 @@
 {
- "version": "1.13.15",
+ "version": "1.13.16",
  "date": "2026-11-28",
  "notes": [
+  "FPS artırma yeniden düzenlendi: her sahne türü (normal, 2'şer/3'er çizim) kendi doğru ayarıyla işleniyor; çift kare ve donma yok, gereksiz iş yapılmadığı için daha hızlı ve diski daha az dolduruyor",
+  "Yarım kalan eski işlere devam edilirse hatalı parçalar kendiliğinden yeniden yapılır",
+  "Bulunan Anlar önizlemesi: video dosyası değişirse önizleme kopyası yenilenir",
   "FPS artırma: yavaş zoom / yavaş kayma olan sahnelerde görüntünün saniyelerce donması düzeldi",
   "Büyük videolar (2304 pikselden yüksek, ör. 2160×2600) artık oynatıcıda takılmıyor: bu boyutlarda otomatik H.265 kaydediliyor",
   "Kalite çıktısında renk aralığı düzeltildi (bazı oynatıcılarda soluk/yanlış renk çıkmaz)",
