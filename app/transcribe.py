@@ -6,7 +6,7 @@ import sys
 import threading
 from pathlib import Path
 
-from core import load_settings, tr_lower
+from core import load_settings, tr_lower, tr_upper
 
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "0")
@@ -112,7 +112,7 @@ def _fix_word(w, user_fixes):
     rep = user_fixes.get(low) or COMMON_FIXES.get(low)
     if rep and rep != low:
         if core[:1].isupper():
-            rep = rep[:1].upper() + rep[1:]
+            rep = tr_upper(rep[:1]) + rep[1:]
         core = rep
     return pre + core + post
 

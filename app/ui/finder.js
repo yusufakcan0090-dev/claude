@@ -57,7 +57,7 @@
   $('#searchBtn').onclick = F.search;
   const badge = $('#srcBadge');
   input.addEventListener('input', () => {
-    const q = input.value.trim().toLowerCase();
+    const q = KS.trLower(input.value.trim());
     let b = ['ARA', ''];
     if (/kick\.com/.test(q) || (q && !q.includes(' ') && !q.includes('.') && !q.includes('/'))) b = ['KICK', 'kick'];
     if (/youtu\.?be/.test(q) || (q.includes(' ') && !/^https?:/.test(q))) b = ['YOUTUBE', 'yt'];

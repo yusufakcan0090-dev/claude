@@ -624,7 +624,20 @@ def build_command(project, opts, s, out, encoder, hw=False):
 
     c = [FFMPEG, "-y"] + inputs + ["-filter_complex", ";".join(fc), "-map", vmap, "-map", "[ao]",
                                    "-c:a", "aac", "-b:a", "192k"]
-    if encoder == "nvenc":
+    # H.264 2304 pikselden yüksek videoyu çoğu bilgisayarda ekran kartıyla çözemez (dikey 4K takılır): bu boyutta H.265
+    hevc = OW > 4096 or OH > 2304
+    if hevc:
+        q = "20" if kalite == "yuksek" else "25"
+        if encoder == "nvenc":
+            c += ["-c:v", "hevc_nvenc", "-preset", "p5", "-tune", "hq", "-rc", "vbr", "-cq", q, "-b:v", "0"]
+        elif encoder == "amf":
+            c += ["-c:v", "hevc_amf", "-quality", "quality", "-rc", "cqp", "-qp_i", q, "-qp_p", q]
+        elif encoder == "qsv":
+            c += ["-c:v", "hevc_qsv", "-preset", "slower", "-global_quality", q]
+        else:
+            c += ["-c:v", "libx265", "-preset", "medium", "-crf", "20" if kalite == "yuksek" else "24", "-x265-params", "log-level=error"]
+        c += ["-tag:v", "hvc1"]
+    elif encoder == "nvenc":
         c += ["-c:v", "h264_nvenc", "-preset", "p5", "-tune", "hq", "-rc", "vbr",
               "-cq", "18" if kalite == "yuksek" else "23", "-b:v", "0", "-profile:v", "high"]
         if max(OW, OH) >= 2500:
