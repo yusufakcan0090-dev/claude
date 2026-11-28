@@ -165,6 +165,8 @@
       ${grp('koruma', 'Donanım koruması', korumaHtml())}
       </div>
       <div class="kq-foot">${Q.src ? `<div class="kq-est">⏱ ${Q.estimate()}</div>` : ''}<button class="btn primary glow kq-go" id="kqGo">✨ ${img ? 'Fotoğrafı İyileştir' : 'Kaliteyi Artır'}</button><button class="btn ghost sm" id="kqReset">Varsayılana döndür</button></div>`;
+    // Kaliteyi Artır düğmesi önizlemenin altında (iş durumu kutusuyla aynı yerde)
+    const ft = $('.kq-foot', el), slot = $('#kqFoot'); if (ft && slot) { slot.innerHTML = ''; slot.appendChild(ft); }
     $('.kq-scroll', el).scrollTop = keep;
     $$('.kq-g', el).forEach(d => d.addEventListener('toggle', () => { Q.open[d.dataset.g] = d.open; }));
     $$('[data-pre]', el).forEach(b => b.onclick = () => { if (b.classList.contains('on')) { Object.assign(Q.opts, Q.before || DEF, { hedef: Q.opts.hedef, ozel_w: Q.opts.ozel_w, ozel_h: Q.opts.ozel_h }); Q.before = null; } else { if (!curP) Q.before = { ...Q.opts }; Object.assign(Q.opts, PRESETS[b.dataset.pre][2]); } const sc = $('.kq-scroll').scrollTop; Q.renderSide(); $('.kq-scroll').scrollTop = sc; Q.previewSoon(); });
@@ -356,6 +358,7 @@
     const box = $('#kqJob'); if (!box) return;
     const j = Q.job(), go = $('#kqGo');
     if (go) go.hidden = !!j;
+    const slot = $('#kqFoot'); if (slot) slot.hidden = !!j || (!j && !!Q.done);
     if (!j && Q.done) {
       box.hidden = false;
       if (box.dataset.mode !== 'done') {

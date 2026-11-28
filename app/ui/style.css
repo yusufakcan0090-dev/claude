@@ -1525,3 +1525,11 @@ body.on-kalite .jobs-dock.only-kq{display:none}
 .kq-main .kq-y .kq-pbar{grid-column:1/-1}
 .kq-main .kq-y .kq-run-btns{grid-column:2;grid-row:1}
 .kq-main .kq-y .kq-run-btns .btn{min-width:110px}
+
+/* Kaliteyi Artır: önizlemenin altında yatay */
+.kq-actions{flex:none}
+.kq-actions:empty{display:none}
+.kq-actions .kq-foot{flex-direction:row;align-items:center;gap:12px;border:1px solid #303236;border-radius:12px;background:linear-gradient(180deg,#232427,#1f2023);padding:10px 12px}
+.kq-actions .kq-est{flex:1;min-width:0;color:#aeb3bb;font-size:12.5px;line-height:1.4}
+.kq-actions .kq-go{flex:none;min-width:240px;order:3}
+.kq-actions #kqReset{flex:none;order:2}
