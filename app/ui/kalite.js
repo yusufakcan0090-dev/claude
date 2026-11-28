@@ -57,6 +57,20 @@
   const chk = (key, label) => `<label class="ae-chk kq-chk"><input type="checkbox" data-c="${key}" ${Q.opts[key] ? 'checked' : ''}>${label}</label>`;
   Q.open = Q.open || {};  // sayfa açılınca bütün gruplar kapalı
   /* her grubun kendi ayarları: "Sıfırla" sadece o grubu varsayılana döndürür */
+  // hazır renkler: sadece renk değerlerini değiştirir (keskinlik vb. dokunulmaz); seçmek zorunlu değil
+  const RK_KEYS = ['parlak', 'kontrast', 'doygun', 'sicaklik', 'gamma', 'golge', 'parlak_alan'];
+  const RENK = {
+    anime: ['Canlı anime', { parlak: 5, kontrast: 12, doygun: 35, sicaklik: 15, gamma: 0, golge: 10, parlak_alan: -10 }],
+    dogal: ['Doğal', { parlak: 0, kontrast: 5, doygun: 10, sicaklik: 0, gamma: 0, golge: 5, parlak_alan: -5 }],
+    sinema: ['Sinematik', { parlak: -4, kontrast: 18, doygun: -10, sicaklik: -10, gamma: -5, golge: -10, parlak_alan: -15 }],
+    sicak: ['Sıcak', { parlak: 3, kontrast: 6, doygun: 15, sicaklik: 35, gamma: 0, golge: 5, parlak_alan: -5 }],
+    soguk: ['Soğuk', { parlak: 0, kontrast: 8, doygun: 5, sicaklik: -35, gamma: 0, golge: 0, parlak_alan: -5 }],
+    soluk: ['Soluk film', { parlak: 4, kontrast: -12, doygun: -25, sicaklik: 8, gamma: 5, golge: 25, parlak_alan: -20 }],
+    sb: ['Siyah-beyaz', { parlak: 0, kontrast: 15, doygun: -100, sicaklik: 0, gamma: 0, golge: 0, parlak_alan: -5 }],
+  };
+  const RENK_RENK = { anime: 'linear-gradient(135deg,#ff7a59,#ffd36b)', dogal: 'linear-gradient(135deg,#6fbf73,#9fd3ff)', sinema: 'linear-gradient(135deg,#1f6f7a,#e0a25a)',
+    sicak: 'linear-gradient(135deg,#ff9248,#ffcf70)', soguk: 'linear-gradient(135deg,#4f8dff,#9fe3ff)', soluk: 'linear-gradient(135deg,#b9a68f,#d9cdbb)', sb: 'linear-gradient(135deg,#111,#eee)' };
+  const rkOn = v => RK_KEYS.every(k => (+Q.opts[k] || 0) === v[k]);
   const GKEYS = { boyut: ['hedef', 'ozel_w', 'ozel_h'], ai: ['model', 'ai_guc', 'bicim'], yuz: ['yuz', 'yuz_model', 'yuz_guc'],
     net: ['supersample', 'keskin', 'detay', 'gurultu', 'yumusat', 'titreme', 'blok', 'bant'],
     renk: ['oto_renk', 'parlak', 'kontrast', 'doygun', 'sicaklik', 'gamma', 'golge', 'parlak_alan', 'vinyet', 'gren'],
@@ -136,7 +150,7 @@
       ${grp('net', 'Netlik', `${chk('supersample', 'Süper örnekleme: çizgiler pürüzsüz, kırık/basamaklı olmaz (biraz yavaş)')}${sl('keskin', 'Keskinlik / çizgi netliği', 0, 100, o.keskin)}${sl('detay', 'Detay / doku güçlendirme', 0, 100, o.detay)}
         ${sl('gurultu', 'Gürültü / karıncalanma azaltma', 0, 100, o.gurultu)}${sl('yumusat', 'Kenar yumuşatma (tırtıkları azaltır)', 0, 100, o.yumusat)}
         ${img ? '' : sl('titreme', 'Titreme azaltma (kareler arası kıpırtı)', 0, 100, o.titreme)}${chk('blok', 'Pikselleşme ve kare kare bozulmayı gider')}${chk('bant', 'Renk bantlarını gider (gökyüzü, karanlık sahneler)')}`)}
-      ${grp('renk', 'Renk ve görüntü', `${chk('oto_renk', 'Otomatik renk ve ışık düzelt')}
+      ${grp('renk', 'Renk ve görüntü', `<div class="kq-h">Hazır renk <span>istersen seç, tekrar basınca kalkar</span></div><div class="kq-rk">${Object.entries(RENK).map(([id, [ad, v]]) => `<button data-rk="${id}" class="${rkOn(v) ? 'on' : ''}"><i style="background:${RENK_RENK[id]}"></i>${ad}</button>`).join('')}</div>${chk('oto_renk', 'Otomatik renk ve ışık düzelt')}
         ${sl('parlak', 'Parlaklık', -50, 50, o.parlak)}${sl('kontrast', 'Kontrast', -50, 50, o.kontrast)}${sl('doygun', 'Renk canlılığı', -100, 100, o.doygun)}
         ${sl('sicaklik', 'Sıcaklık (soğuk ↔ sıcak)', -100, 100, o.sicaklik)}${sl('gamma', 'Gamma (orta tonlar)', -50, 50, o.gamma)}
         ${sl('golge', 'Gölgeler (karanlık alanlar)', -100, 100, o.golge)}${sl('parlak_alan', 'Parlak alanlar', -100, 100, o.parlak_alan)}
@@ -169,6 +183,12 @@
     const ft = $('.kq-foot', el), slot = $('#kqFoot'); if (ft && slot) { slot.innerHTML = ''; slot.appendChild(ft); }
     $('.kq-scroll', el).scrollTop = keep;
     $$('.kq-g', el).forEach(d => d.addEventListener('toggle', () => { Q.open[d.dataset.g] = d.open; }));
+    $$('[data-rk]', el).forEach(b => b.onclick = () => {
+      const v = RENK[b.dataset.rk][1], sc = $('.kq-scroll').scrollTop;
+      if (b.classList.contains('on')) { const back = Q.rkBefore || {}; RK_KEYS.forEach(k => { Q.opts[k] = back[k] ?? DEF[k]; }); Q.rkBefore = null; }
+      else { if (!Object.values(RENK).some(([, x]) => rkOn(x))) Q.rkBefore = Object.fromEntries(RK_KEYS.map(k => [k, Q.opts[k]])); RK_KEYS.forEach(k => { Q.opts[k] = v[k]; }); }
+      Q.renderSide(); $('.kq-scroll').scrollTop = sc; Q.previewSoon && Q.previewSoon();
+    });
     $$('[data-pre]', el).forEach(b => b.onclick = () => { if (b.classList.contains('on')) { Object.assign(Q.opts, Q.before || DEF, { hedef: Q.opts.hedef, ozel_w: Q.opts.ozel_w, ozel_h: Q.opts.ozel_h }); Q.before = null; } else { if (!curP) Q.before = { ...Q.opts }; Object.assign(Q.opts, PRESETS[b.dataset.pre][2]); } const sc = $('.kq-scroll').scrollTop; Q.renderSide(); $('.kq-scroll').scrollTop = sc; Q.previewSoon(); });
     $$('.kq-seg', el).forEach(g => $$('button', g).forEach(b => b.onclick = () => { const k = g.dataset.k; Q.opts[k] = b.dataset.v; const sc = $('.kq-scroll').scrollTop; Q.renderSide(); $('.kq-scroll').scrollTop = sc; if (!NOPV.has(k)) Q.previewSoon(); }));
     $$('[data-r]', el).forEach(r => { KS.paintRange(r); r.oninput = () => { Q.opts[r.dataset.r] = +r.value; $('#kqv_' + r.dataset.r).textContent = r.value; KS.paintRange(r); }; r.onchange = () => Q.previewSoon(); });

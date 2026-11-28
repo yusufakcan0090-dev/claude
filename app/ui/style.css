@@ -1533,3 +1533,10 @@ body.on-kalite .jobs-dock.only-kq{display:none}
 .kq-actions .kq-est{flex:1;min-width:0;color:#aeb3bb;font-size:12.5px;line-height:1.4}
 .kq-actions .kq-go{flex:none;min-width:240px;order:3}
 .kq-actions #kqReset{flex:none;order:2}
+
+/* hazır renkler */
+#page-kalite .kq-rk{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px}
+#page-kalite .kq-rk button{display:flex;align-items:center;gap:7px;padding:6px 11px 6px 7px;border-radius:999px;border:1px solid #34363b;background:#26272b;color:#d9dce1;font-size:12px;font-weight:600;cursor:pointer}
+#page-kalite .kq-rk button i{width:16px;height:16px;border-radius:50%;flex:none;box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+#page-kalite .kq-rk button:hover{border-color:#4a4d55}
+#page-kalite .kq-rk button.on{border-color:#3d8bff;background:rgba(61,139,255,.16);color:#fff}

@@ -1,7 +1,7 @@
 # B.E.K: Uygulamanın her şeyi
 
 **B.E.K** = **B**ul · **E**ditle · **K**aliteyi artır (eski adı: Kesit Stüdyosu)
-Sürüm: **1.13.20** · Tarih: 28.11.2026 · Sahibi: Yusuf Akcan (Animeci)
+Sürüm: **1.13.21** · Tarih: 28.11.2026 · Sahibi: Yusuf Akcan (Animeci)
 
 ---
 
@@ -179,6 +179,7 @@ app/
 
 ## 9. Sürüm geçmişi (özet)
 - **1.12.x:** Görev çubuğu simgesi (AppUserModelID); B.E.K adı ve "bek" logosu, BEK_Kurulum.exe; serbest büyütme (1x–4x/Özel); süper örnekleme; 4 modele inen sade model kartları; hazır ayarlar kaldırıldı; bölüm bölüm sıfırlama; canlı sıcaklık; işler sol menüde halka; FPS düşürme ve dosya adı düzeltmeleri; masaüstü simgesi yenileme
+- **1.13.21:** Hazır renk (RENK, RK_KEYS: parlak/kontrast/doygun/sicaklik/gamma/golge/parlak_alan), aç/kapa, Q.rkBefore geri yükler
 - **1.13.20:** Kalite grupları varsayılan kapalı; sayfaya her gelişte Q.open={} (KS.go)
 - **1.13.19:** .kq-foot #kqFoot'a (kq-main, #kqJob altı) taşınır; iş sürerken gizli
 - **1.13.18:** kick._download_ffmpeg yeniden kodlama da job.procs'a bağlı
@@ -205,7 +206,7 @@ app/
 
 ```
 B.E.K projesine devam ediyoruz. Bana "çarım 👑" diye hitap et, Türkçe ve kısa konuş.
-Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.13.20.
+Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.13.21.
 Güncelleme: app/version.json sürüm+not → bash kur/derle.sh → commit → git push origin HEAD:kesit-studyosu (programlar kendisi günceller).
 Bilgisayarımdaki klasöre (C:\Users\yusuf\Desktop\KesitStudyosu) dosya yazma; sadece okuyabilirsin.
 Dosya yapısı ve özellikler için depodaki B.E.K_HER_SEY.md'yi oku.
