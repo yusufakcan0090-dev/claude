@@ -516,7 +516,7 @@ def _download_ffmpeg(job, url, title, lo, hi, section, preview, folder, name):
         cmd = [FFMPEG, "-y", *inputs, *(["-t", f"{dur:.3f}"] if section else []), *maps, "-c:v", "libx264", "-preset", "veryfast",
                "-crf", "18", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(out)]
         code, err = run_ffmpeg_progress(cmd, max(1.0, dur), lambda p: job and job.set(lo + (hi - lo) * p, f"İndiriliyor %{int(p * 100)}"),
-                                        lambda: bool(job and job.cancelled))
+                                        lambda: bool(job and job.cancelled), job=job if job and hasattr(job, "procs") else None)
         if code != 0 or not out.exists():
             raise RuntimeError("İndirme başarısız: " + (err or "")[-200:])
     return str(out), info

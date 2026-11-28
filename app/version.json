@@ -1,7 +1,8 @@
 {
- "version": "1.13.17",
+ "version": "1.13.18",
  "date": "2026-11-28",
  "notes": [
+  "İndirme: yedek indirme yolu da artık duraklatılabiliyor",
   "Editör: dikey 4K (2160×3840) dışa aktarma artık takılmadan oynuyor (bu boyutta otomatik H.265)",
   "Altyazı düzeltmelerinde büyük harf Türkçe doğru (i → İ)",
   "Klip Bulucu arama kutusu İ/ı harflerini doğru algılıyor",
