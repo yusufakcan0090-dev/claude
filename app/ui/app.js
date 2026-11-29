@@ -351,33 +351,63 @@ document.addEventListener('keydown', e => {
 KS.renderSettings = () => {
   const s = KS.state.settings, sys = KS.state.system || {}, up = KS.state.update || {};
     const row = (title, desc, ctrl) => `<div class="st-row"><div class="st-t"><b>${title}</b>${desc ? `<span>${desc}</span>` : ''}</div><div class="st-c">${ctrl}</div></div>`;
-  $('#settingsGrid').innerHTML = `<div class="st-wrap">
-    <div class="st-sec"><h3>Genel</h3>
-      ${row('Kayıt klasörü', KS.esc(s.cikti_klasoru || ''), '<button class="btn ghost sm" id="setOutOpen">Aç</button><button class="btn ghost sm" id="setOutBtn">Değiştir</button>')}
-      ${row('Görünüm', 'Programın renkleri', `<div class="seg" id="setTheme">${[['koyu', 'Koyu'], ['dahakoyu', 'Daha koyu'], ['acik', 'Açık']].map(([v, n]) => `<button data-v="${v}" class="${(s.tema || 'koyu') === v ? 'on' : ''}">${n}</button>`).join('')}</div>`)}
-      ${row('Programı paylaş', 'Arkadaşına bu linki at: indirip çift tıklaması yeter', '<button class="btn ghost sm" id="setShareLink">Linki kopyala</button>')}
-      ${row('Otomatik güncelleme', s.oto_guncelle !== false ? 'Açık · yeni sürüm gelince boşta olduğun bir anda kendisi kurar' : 'Kapalı · yeni sürüm gelince sadece haber verir', `<label class="ae-chk"><input type="checkbox" id="setAutoUpd" ${s.oto_guncelle !== false ? 'checked' : ''}> Açık</label>`)}
-      ${row('Güncelleme', up.available ? `Yeni sürüm hazır: v${KS.esc(up.latest)}` : (up.current ? `v${KS.esc(up.current)} · güncel` : KS.esc(($('#verTag') || {}).textContent || 'Kontrol edilmedi')), `<button class="btn ${up.available ? 'primary' : 'ghost'} sm" id="setUpd">${up.available ? 'Güncelle' : 'Kontrol et'}</button>`)}
-    </div>
-    <div class="st-sec"><h3>Yapay Zekâ</h3>
-      ${row('Gemini anahtarı', s.gemini_anahtar ? '✓ Bağlı · asistan açık' : 'Ücretsiz alınır: Google AI Studio → Create API key', `<input class="inp" id="setKey" type="password" value="${KS.esc(s.gemini_anahtar || '')}" placeholder="AIza..."><button class="btn primary sm" id="setKeySave">Kaydet</button>`)}
-      ${row('Anahtar nasıl alınır?', 'Google hesabınla giriş yap, "Create API key"e bas, kopyala', '<button class="btn ghost sm" id="setKeyGet">AI Studio\'yu aç</button>' + (s.gemini_anahtar ? '<button class="btn ghost sm" id="setKeyDel">Kaldır</button>' : ''))}
-    </div>
-    <div class="st-sec"><h3>Donanım koruması</h3>
-      ${row('Yük seviyesi', 'Ağır işlerde (kalite artırma) ekran kartı ve işlemci ne kadar zorlansın', `<div class="seg" id="setKor">${[['sessiz', '🌙 Sessiz'], ['dengeli', '⚖️ Dengeli'], ['tam', '🚀 Tam güç']].map(([v, n]) => `<button data-v="${v}" class="${((s.koruma || {}).mod || 'dengeli') === v ? 'on' : ''}">${n}</button>`).join('')}</div>`)}
-      ${row('Şu an', 'Canlı takip (2 saniyede bir)', '<span class="st-live" id="setKorLive">okunuyor...</span>')}
-      ${row('Sıcaklık sınırı', 'Ekran kartı bu sıcaklığa gelince iş durur, soğuyunca devam eder', `<span class="st-kor"><input type="range" min="60" max="90" id="setKorLim" value="${(s.koruma || {}).gpu_limit || 80}"><b id="setKorV">${(s.koruma || {}).gpu_limit || 80}°C</b></span>`)}
-    </div>
-    <div class="st-sec"><h3>Yardım</h3>
-      ${row('Nasıl kullanılır?', '3 adımda kısa anlatım', '<button class="btn ghost sm" id="setTour">Göster</button>')}
-      ${row('Klavye kısayolları', '', '<button class="btn ghost sm" id="setKeys">Göster</button>')}
-      <div class="st-sys"><span class="${sys.gpu || sys.vendor ? 'ok' : 'no'}" title="${KS.esc(sys.gpu_name || '')}">● Ekran kartı: ${sys.gpu ? 'NVIDIA' : sys.vendor === 'amd' ? 'AMD' : sys.vendor === 'intel' ? 'Intel' : 'yok'}</span><span class="${sys.ffmpeg ? 'ok' : 'no'}">● FFmpeg ${sys.ffmpeg ? 'hazır' : 'yok'}</span></div>
+  const IC = {genel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg>',guncel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>',ai:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.6L18.5 9.4l-4.7 1.8L12 16l-1.8-4.8L5.5 9.4l4.7-1.8Z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8Z"/></svg>',donanim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg>',yardim:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5"/><path d="M12 17.5h.01"/></svg>'};
+  const TABS = [['genel','Genel','Kayıt klasörü ve görünüm'],['guncel','Güncelleme','Sürüm ve paylaşım'],['ai','Yapay Zekâ','Asistan için Gemini anahtarı'],['donanim','Donanım','Koruma, sıcaklık ve sistem'],['yardim','Yardım','Kullanım ve kısayollar']], T = KS.stTab = TABS.some(t => t[0] === KS.stTab) ? KS.stTab : 'genel';
+  $('#settingsGrid').innerHTML = `<div class="st-lay">
+    <nav class="st-nav">${TABS.map(([k, n, d]) => `<button class="st-tab${T === k ? ' on' : ''}" data-tab="${k}"><span class="st-ti">${IC[k]}</span><span class="st-tt"><b>${n}</b><small>${d}</small></span></button>`).join('')}
+      <div class="st-ver">B.E.K <b id="stVer">${KS.esc(up.current ? 'v' + up.current : (($('#verTag') || {}).textContent || ''))}</b></div></nav>
+    <div class="st-main">
+      <section class="st-pane${T === 'genel' ? ' on' : ''}" data-pane="genel">
+        <div class="st-ph"><span class="st-pi">${IC.genel}</span><div><h2>Genel</h2><p>Kayıt klasörü ve görünüm</p></div></div>
+        <div class="st-card"><h3>Dosyalar</h3>
+          ${row('Kayıt klasörü', KS.esc(s.cikti_klasoru || ''), '<button class="btn ghost sm" id="setOutOpen">Aç</button><button class="btn ghost sm" id="setOutBtn">Değiştir</button>')}
+        </div>
+        <div class="st-card"><h3>Görünüm</h3>
+          ${row('Görünüm', 'Programın renkleri', `<div class="seg" id="setTheme">${[['koyu', 'Koyu'], ['dahakoyu', 'Daha koyu'], ['acik', 'Açık']].map(([v, n]) => `<button data-v="${v}" class="${(s.tema || 'koyu') === v ? 'on' : ''}">${n}</button>`).join('')}</div>`)}
+        </div>
+      </section>
+      <section class="st-pane${T === 'guncel' ? ' on' : ''}" data-pane="guncel">
+        <div class="st-ph"><span class="st-pi">${IC.guncel}</span><div><h2>Güncelleme</h2><p>Sürüm ve otomatik güncelleme</p></div></div>
+        <div class="st-card"><h3>Sürüm</h3>
+          ${row('Güncelleme', up.available ? `Yeni sürüm hazır: v${KS.esc(up.latest)}` : (up.current ? `v${KS.esc(up.current)} · güncel` : KS.esc(($('#verTag') || {}).textContent || 'Kontrol edilmedi')), `<button class="btn ${up.available ? 'primary' : 'ghost'} sm" id="setUpd">${up.available ? 'Güncelle' : 'Kontrol et'}</button>`)}
+          ${row('Otomatik güncelleme', s.oto_guncelle !== false ? 'Açık · yeni sürüm gelince boşta olduğun bir anda kendisi kurar' : 'Kapalı · yeni sürüm gelince sadece haber verir', `<button class="sw-tog ${s.oto_guncelle !== false ? 'on' : ''}" id="setAutoUpd" aria-label="Otomatik güncelleme"><i></i></button>`)}
+        </div>
+        <div class="st-card"><h3>Paylaş</h3>
+          ${row('Programı paylaş', 'Arkadaşına bu linki at: indirip çift tıklaması yeter', '<button class="btn ghost sm" id="setShareLink">Linki kopyala</button>')}
+        </div>
+      </section>
+      <section class="st-pane${T === 'ai' ? ' on' : ''}" data-pane="ai">
+        <div class="st-ph"><span class="st-pi">${IC.ai}</span><div><h2>Yapay Zekâ</h2><p>Asistan için Gemini anahtarı</p></div></div>
+        <div class="st-card"><h3>Gemini</h3>
+          ${row('Gemini anahtarı', s.gemini_anahtar ? '✓ Bağlı · asistan açık' : 'Ücretsiz alınır: Google AI Studio → Create API key', `<input class="inp" id="setKey" type="password" value="${KS.esc(s.gemini_anahtar || '')}" placeholder="AIza..."><button class="btn primary sm" id="setKeySave">Kaydet</button>`)}
+          ${row('Anahtar nasıl alınır?', 'Google hesabınla giriş yap, "Create API key"e bas, kopyala', '<button class="btn ghost sm" id="setKeyGet">AI Studio\'yu aç</button>' + (s.gemini_anahtar ? '<button class="btn ghost sm" id="setKeyDel">Kaldır</button>' : ''))}
+        </div>
+      </section>
+      <section class="st-pane${T === 'donanim' ? ' on' : ''}" data-pane="donanim">
+        <div class="st-ph"><span class="st-pi">${IC.donanim}</span><div><h2>Donanım</h2><p>Koruma, sıcaklık ve sistem</p></div></div>
+        <div class="st-card"><h3>Koruma</h3>
+          ${row('Yük seviyesi', 'Ağır işlerde (kalite artırma) ekran kartı ve işlemci ne kadar zorlansın', `<div class="seg" id="setKor">${[['sessiz', '🌙 Sessiz'], ['dengeli', '⚖️ Dengeli'], ['tam', '🚀 Tam güç']].map(([v, n]) => `<button data-v="${v}" class="${((s.koruma || {}).mod || 'dengeli') === v ? 'on' : ''}">${n}</button>`).join('')}</div>`)}
+          ${row('Sıcaklık sınırı', 'Ekran kartı bu sıcaklığa gelince iş durur, soğuyunca devam eder', `<span class="st-kor"><input type="range" min="60" max="90" id="setKorLim" value="${(s.koruma || {}).gpu_limit || 80}"><b id="setKorV">${(s.koruma || {}).gpu_limit || 80}°C</b></span>`)}
+        </div>
+        <div class="st-card"><h3>Canlı durum</h3>
+          ${row('Şu an', 'Canlı takip (2 saniyede bir)', '<span class="st-live" id="setKorLive">okunuyor...</span>')}
+          <div class="st-sys"><span class="${sys.gpu || sys.vendor ? 'ok' : 'no'}" title="${KS.esc(sys.gpu_name || '')}">● Ekran kartı: ${sys.gpu ? 'NVIDIA' : sys.vendor === 'amd' ? 'AMD' : sys.vendor === 'intel' ? 'Intel' : 'yok'}</span><span class="${sys.ffmpeg ? 'ok' : 'no'}">● FFmpeg ${sys.ffmpeg ? 'hazır' : 'yok'}</span></div>
+        </div>
+      </section>
+      <section class="st-pane${T === 'yardim' ? ' on' : ''}" data-pane="yardim">
+        <div class="st-ph"><span class="st-pi">${IC.yardim}</span><div><h2>Yardım</h2><p>Kullanım ve kısayollar</p></div></div>
+        <div class="st-card"><h3>Öğren</h3>
+          ${row('Nasıl kullanılır?', '3 adımda kısa anlatım', '<button class="btn ghost sm" id="setTour">Göster</button>')}
+          ${row('Klavye kısayolları', '', '<button class="btn ghost sm" id="setKeys">Göster</button>')}
+        </div>
+      </section>
     </div></div>`;
+  $$('.st-tab').forEach(b => b.onclick = () => { KS.stTab = b.dataset.tab; $$('.st-tab').forEach(x => x.classList.toggle('on', x === b)); $$('.st-pane').forEach(p => p.classList.toggle('on', p.dataset.pane === KS.stTab)); $('.st-main').scrollTop = 0; });
   const save = patch => KS.api('/api/settings', patch).then(r => { KS.state.settings = r; });
   $('#setOutBtn').onclick = async () => { const r = await KS.api('/api/pick_folder', {}); if (r.path) { await save({ cikti_klasoru: r.path }); KS.renderSettings(); } };
   $('#setOutOpen').onclick = () => KS.api('/api/reveal', { path: s.cikti_klasoru }).catch(() => KS.toast('Klasör henüz yok, ilk videoda oluşacak.'));
   $('#setShareLink').onclick = async () => { if (await KS.copy('https://github.com/yusufakcan0090-dev/claude/raw/kesit-studyosu/BEK_Kurulum.exe')) KS.toast('Link kopyalandı. Arkadaşın indirip çift tıklasın.', 'ok'); };
-  $('#setAutoUpd').onchange = e => save({ oto_guncelle: e.target.checked }).then(KS.renderSettings);
+  $('#setAutoUpd').onclick = () => save({ oto_guncelle: s.oto_guncelle === false }).then(KS.renderSettings);
   $('#setUpd').onclick = () => up.available ? KS.updateDialog() : KS.checkUpdate(true, true).then(KS.renderSettings);
   $$('#setTheme button').forEach(b => b.onclick = () => save({ tema: b.dataset.v }).then(() => { KS.applyTheme(); KS.renderSettings(); }));
   $$('#setKor button').forEach(b => b.onclick = () => save({ koruma: { ...(s.koruma || {}), mod: b.dataset.v, gpu_limit: { sessiz: 72, dengeli: 80, tam: 86 }[b.dataset.v] } }).then(KS.renderSettings));
@@ -402,7 +432,7 @@ KS.checkUpdate = async (force, manual) => {
   try {
     const u = await KS.api('/api/update/check' + (force ? '?force=1' : ''));
     KS.state.update = u;
-    $('#verTag').textContent = 'v' + (u.current || '');
+    $('#verTag').textContent = 'v' + (u.current || ''); if ($('#stVer')) $('#stVer').textContent = 'v' + (u.current || '');
     $('#updBtn').hidden = !u.available;
     if (u.available && !manual && (KS.state.settings || {}).oto_guncelle !== false) {
       // otomatik kurulacak; bildirim yerine sessizce bekle

@@ -1,10 +1,16 @@
 {
-  "version": "1.15.3",
+  "version": "1.15.4",
   "date": "2026-11-28",
   "notes": [
-    "Kurulum çok küçüldü: ~4-5 GB yerine ~200 MB, birkaç dakikada biter (altyazı dosyaları artık inmiyor)"
+    "Ayarlar yenilendi: bölümler soldaki menüde ayrı ayrı, sayfa ortada"
   ],
   "gecmis": [
+    {
+      "v": "1.15.4",
+      "notlar": [
+        "Ayarlar yenilendi: bölümler soldaki menüde ayrı ayrı, sayfa ortada"
+      ]
+    },
     {
       "v": "1.15.3",
       "notlar": [
