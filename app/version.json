@@ -1,11 +1,17 @@
 {
-  "version": "1.16.14",
-  "date": "2026-11-28",
-  "notes": "Önce/sonra oynatma artık tek videoda: iki taraf hiç kaymıyor, gidip gelmiyor, sonda duruyor (başa sarıp tekrar oynamıyor).",
+  "version": "1.16.15",
+  "date": "2026-11-29",
+  "notes": [
+    "Önce/sonra oynatma artık tek videoda: iki taraf hiç kaymıyor, gidip gelmiyor.",
+    "Video sonda duruyor, kendi kendine başa sarmıyor."
+  ],
   "gecmis": [
     {
       "v": "1.16.15",
-      "notlar": "Önce/sonra oynatma artık tek videoda: iki taraf hiç kaymıyor, gidip gelmiyor, sonda duruyor (başa sarıp tekrar oynamıyor)."
+      "notlar": [
+        "Önce/sonra oynatma artık tek videoda: iki taraf hiç kaymıyor, gidip gelmiyor.",
+        "Video sonda duruyor, kendi kendine başa sarmıyor."
+      ]
     },
     {
       "v": "1.16.14",
@@ -400,6 +406,5 @@
         "Ayarlar → Programı paylaş: kurulum linkini tek tuşla kopyala"
       ]
     }
-  ],
-  "v": "1.16.15"
+  ]
 }
