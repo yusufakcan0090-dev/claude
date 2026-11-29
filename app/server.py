@@ -159,6 +159,9 @@ def api_kalite_start():
     return jsonify(job=j.id)
 
 
+_KLIP_IS = {}  # önizleme anahtarı -> iş
+
+
 @app.post("/api/kalite/klip")
 def api_kalite_klip():
     """Önizleme videosu: seçili andan itibaren kısa bir parçayı tüm ayarlarla işler (önce/sonra oynatmak için).
@@ -180,6 +183,9 @@ def api_kalite_klip():
     hazir = [f for f in out_dir.glob("*.mp4")] if out_dir.exists() else []
     if hazir:
         return jsonify(path=str(hazir[0]), t=t, ready=True)
+    eski = JOBS.jobs.get(_KLIP_IS.get(key) or "")
+    if eski and eski.status in ("bekliyor", "calisiyor") and not eski.cancelled:  # aynısı zaten hazırlanıyor: ona bağlan
+        return jsonify(job=eski.id, t=t)
     shutil = __import__("shutil")
     shutil.rmtree(out_dir, ignore_errors=True)
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -189,6 +195,7 @@ def api_kalite_klip():
         shutil.rmtree(x, ignore_errors=True)
     opts["_out_dir"] = str(out_dir)
     j = JOBS.start("onizleme", "Önizleme videosu: " + Path(path).stem[:30], enhance.process, path, opts, heavy=True)
+    _KLIP_IS[key] = j.id
     return jsonify(job=j.id, t=t)
 
 

@@ -108,7 +108,8 @@
   };
   // önizleme videosu: işlem yapılmadıysa bulunduğun yerden 4 sn tüm ayarlarla işlenir, sonra önce/sonra oynar
   Q.klip = null;  // {job, t}
-  const klipCancel = () => { if (Q.klip && Q.klip.job) KS.api(`/api/jobs/${Q.klip.job}/cancel`, {}).catch(() => { }); Q.klip = null; clearInterval(Q._klipT); $('#kqLoad').hidden = true; };
+  const klipCancel = () => { if (Q.klip && Q.klip.job) KS.api(`/api/jobs/${Q.klip.job}/cancel`, {}).catch(() => { }); Q.klip = null; clearInterval(Q._klipT); $('#kqLoad').hidden = true; $('#kqLoadX').hidden = true; };
+  $('#kqLoadX').onclick = e => { e.stopPropagation(); klipCancel(); };
   const klipStart = async () => {
     const sure = +($('#kqKlipS').value || 5), cur = +tIn.value, oj = JSON.stringify(Q.opts);
     const L = Q.lastKlip;
@@ -116,20 +117,20 @@
     const r = await KS.api('/api/kalite/klip', { path: Q.src.path, t: +tIn.value, opts: Q.opts, sure });
     if (r.ready) { Q.lastKlip = { path: r.path, t: r.t, sure, oj, src: Q.src.path }; return Q.togglePlay({ path: r.path, src: Q.src.path, off: r.t }); }
     Q.klip = { job: r.job, t: r.t, sure, oj };
-    $('#kqLoad').hidden = false; $('#kqLoadT').textContent = `Önizleme videosu hazırlanıyor (${sure} sn)...`;
+    $('#kqLoad').hidden = false; $('#kqLoadT').textContent = `Önizleme videosu hazırlanıyor (${sure} sn)...`; $('#kqLoadX').hidden = false;
     KS.trackJob(r.job);
     clearInterval(Q._klipT);
     Q._klipT = setInterval(() => {
       if (!Q.klip) return clearInterval(Q._klipT);
       const j = (KS.state.jobs || []).find(x => x.id === Q.klip.job);
       if (!j) return;
-      if (j.status === 'bitti' && j.result && j.result.path) { const t = Q.klip.t; Q.lastKlip = { path: j.result.path, t, sure: Q.klip.sure, oj: Q.klip.oj, src: Q.src.path }; Q.klip = null; clearInterval(Q._klipT); $('#kqLoad').hidden = true; Q.togglePlay({ path: j.result.path, src: Q.src.path, off: t }); }
-      else if (j.status === 'hata') { Q.klip = null; clearInterval(Q._klipT); $('#kqLoad').hidden = true; }
+      if (j.status === 'bitti' && j.result && j.result.path) { const t = Q.klip.t; Q.lastKlip = { path: j.result.path, t, sure: Q.klip.sure, oj: Q.klip.oj, src: Q.src.path }; Q.klip = null; clearInterval(Q._klipT); $('#kqLoad').hidden = true; $('#kqLoadX').hidden = true; if (KS.page === 'kalite') Q.togglePlay({ path: j.result.path, src: Q.src.path, off: t }); else KS.toast('Önizleme videosu hazır: Kalite sayfasında ▶ ile oynat.', 'ok'); }
+      else if (j.status === 'hata') { Q.klip = null; clearInterval(Q._klipT); $('#kqLoad').hidden = true; $('#kqLoadX').hidden = true; }
       else $('#kqLoadT').textContent = j.status === 'bekliyor' ? 'Önizleme videosu sırada bekliyor...' : `Önizleme videosu hazırlanıyor %${Math.round((j.progress || 0) * 100)}`;
     }, 400);
   };
   Q.togglePlay = async (klip) => {
-    if (Q.klip) { klipCancel(); return; }  // hazırlanırken tekrar basınca vazgeç
+    if (Q.klip) { KS.toast('Önizleme hazırlanıyor, bitince kendiliğinden oynayacak.'); return; }  // hazırlanırken basmak bir şeyi bozmasın
     if (Q.playing) { if (vid.paused) Q.syncStart(vid.currentTime); else vid.pause(); return; }
     const res = klip && klip.path ? klip : (Q.done && Q.done.path ? Q.done : null), path = res ? res.path : (Q.src && Q.src.path);
     if (!path || (Q.src && Q.src.image && !res)) return;
