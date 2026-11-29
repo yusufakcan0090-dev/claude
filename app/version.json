@@ -1,10 +1,12 @@
 {
   "version": "1.16.14",
   "date": "2026-11-28",
-  "notes": [
-    "Önizleme hazırlanırken ▶'ye basınca artık baştan başlamıyor, bitince kendisi oynuyor; vazgeçmek için Vazgeç butonu"
-  ],
+  "notes": "Önce/sonra oynatma artık tek videoda: iki taraf hiç kaymıyor, gidip gelmiyor, sonda duruyor (başa sarıp tekrar oynamıyor).",
   "gecmis": [
+    {
+      "v": "1.16.15",
+      "notlar": "Önce/sonra oynatma artık tek videoda: iki taraf hiç kaymıyor, gidip gelmiyor, sonda duruyor (başa sarıp tekrar oynamıyor)."
+    },
     {
       "v": "1.16.14",
       "notlar": [
@@ -398,5 +400,6 @@
         "Ayarlar → Programı paylaş: kurulum linkini tek tuşla kopyala"
       ]
     }
-  ]
+  ],
+  "v": "1.16.15"
 }

@@ -300,6 +300,52 @@ def api_oynat():
     return jsonify(url="/media/kalite_src?path=" + __import__("urllib.parse").parse.quote(str(out)), proxy=True)
 
 
+@app.post("/api/oynat_cmp")
+def api_oynat_cmp():
+    """Önce/sonra oynatma için TEK video: solda orijinal, sağda sonuç, aynı karelerde yan yana.
+    Tek video olduğu için iki taraf hiçbir zaman kaymaz, ileri geri gidip gelmez."""
+    import hashlib
+    import json as _json
+    from core import FFPROBE
+    d_ = request.get_json(force=True) or {}
+    a, b = d_.get("a") or "", d_.get("b") or ""
+    try:
+        off = max(0.0, float(d_.get("off") or 0))
+    except Exception:
+        off = 0.0
+    if not Path(a).exists() or not Path(b).exists():
+        return jsonify(error="Dosya bulunamadı"), 400
+    r = run([FFPROBE, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height,r_frame_rate:format=duration", "-of", "json", a])
+    try:
+        j = _json.loads(r.stdout)
+        st = j["streams"][0]
+        W, H, fr = int(st["width"]), int(st["height"]), st.get("r_frame_rate") or "30/1"
+        dur = float(j.get("format", {}).get("duration") or 0)
+    except Exception:
+        return jsonify(error="Video okunamadı"), 500
+    # her taraf en fazla 1920x2160 (yan yana 4K'yı geçmez, her ekran kartı akıcı çözer)
+    k = min(1.0, 1920 / W, 2160 / H)
+    w, h = max(2, int(W * k) // 2 * 2), max(2, int(H * k) // 2 * 2)
+    key = hashlib.md5(f"{a}|{Path(a).stat().st_mtime}|{b}|{Path(b).stat().st_mtime}|{off:.3f}|v1".encode()).hexdigest()[:16]
+    d = CACHE / "oynat"
+    d.mkdir(parents=True, exist_ok=True)
+    out = d / f"cmp_{key}.mp4"
+    with _OYNAT_LOCK:
+        if not out.exists():
+            tmp = d / f"cmp_{key}.part.mp4"
+            fc = (f"[1:v]fps={fr},scale={w}:{h}:flags=bicubic,setsar=1,format=yuv420p[o];"
+                  f"[0:v]scale={w}:{h}:flags=bicubic,setsar=1,format=yuv420p[s];[o][s]hstack=inputs=2:shortest=1[v]")
+            cmd = [FFMPEG, "-y", "-i", a, "-ss", f"{off:.3f}"] + (["-t", f"{dur + 0.5:.3f}"] if dur > 0 else []) + ["-i", b,
+                   "-filter_complex", fc, "-map", "[v]", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16",
+                   "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(tmp)]
+            code = run(cmd, timeout=3600).returncode
+            if code != 0 or not tmp.exists():
+                tmp.unlink(missing_ok=True)
+                return jsonify(error="Video oynatma için hazırlanamadı"), 500
+            tmp.replace(out)
+    return jsonify(url="/media/kalite_src?path=" + __import__("urllib.parse").parse.quote(str(out)), w=w, h=h)
+
+
 @app.post("/api/ai/test")
 def api_ai_test():
     import ai

@@ -46,46 +46,42 @@
   };
   // ▶ Oynat: iş bittiyse sonucu (orijinalle karşılaştırmalı), yoksa açık dosyayı oynatır
   /* --- önizleme alanında oynatma: ▶ basınca video tam burada oynar --- */
-  const vidB = $('#kqVidB');  // karşılaştırmada "önce" (orijinal) videosu, çizginin solunda
   const vid = $('#kqVid'), PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>', PAUSE_SVG = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
   Q.playing = null;  // {path, off}: oynayan dosya ve kaydırıcıya göre zaman farkı
   const vidUrl = async (path, zorla) => (await KS.api('/api/oynat', { path, zorla: !!zorla }));
   const showVid = on => {
     const cmp = on && Q.playing && Q.playing.cmp;
-    vid.hidden = !on; vidB.hidden = !cmp; $('#kqVTag').hidden = !on || cmp;
+    vid.hidden = !on; $('#kqCnv').hidden = !cmp; $('#kqVTag').hidden = !on || cmp;
     if (Q.w) { stage.hidden = on; handle.hidden = on && !cmp; $('#kqTagL').hidden = on && !cmp; $('#kqTagR').hidden = on && !cmp; }
     if (cmp) { $('#kqTagL').textContent = 'ÖNCE'; $('#kqTagR').textContent = 'SONRA'; }
-    vid.classList.toggle('cmp', !!cmp); vidB.classList.toggle('cmp', !!cmp);
+    vid.classList.toggle('cmp', !!cmp); $('#kqCnv').classList.toggle('cmp', !!cmp);
     $('#kqPlay').innerHTML = on && !vid.paused ? PAUSE_SVG : PLAY_SVG;
     Q.layout();
   };
   Q.stopPlay = () => {
     if (!Q.playing) return;
-    vid.pause(); vidB.pause(); Q.playing = null;
-    [vid, vidB].forEach(v => { v.removeAttribute('src'); v.load(); v.removeAttribute('style'); });
+    vid.pause(); Q.playing = null;
+    vid.removeAttribute('src'); vid.load(); vid.removeAttribute('style'); $('#kqCnv').removeAttribute('style');
     showVid(false);
   };
-  // "önce" videosunu sonuca kilitler (aynı an)
-  const syncB = force => {
-    if (!Q.playing || !Q.playing.cmp || !vidB.src) return;
-    const want = vid.currentTime + Q.playing.off;
-    if (force || Math.abs(vidB.currentTime - want) > 0.6) vidB.currentTime = want;
-    if (vid.paused && !vidB.paused) { vidB.pause(); vidB.currentTime = want; } else if (!vid.paused && vidB.paused) vidB.play().catch(() => { });
-    if (!lockRaf) lockRaf = requestAnimationFrame(lock);
-  };
-  // oynarken her karede: küçük kaymayı hızla kapatır (atlama yapmadan), büyük kaymada direkt eşitler
-  let lockRaf = 0;
-  const lock = () => {
-    lockRaf = 0;
+  // önce/sonra: sunucu ikisini TEK videoda yan yana birleştirir (solda önce, sağda sonra); burada çizgiye göre çizilir.
+  // tek video = iki taraf her karede aynı an, asla kaymaz / gidip gelmez
+  const cnv = $('#kqCnv'), cx = cnv.getContext('2d');
+  let drawRaf = 0;
+  const draw = () => {
+    drawRaf = 0;
     if (!Q.playing || !Q.playing.cmp) return;
-    if (!Q._syncing && !vid.paused && !vid.seeking && !vidB.seeking) {
-      const d = vid.currentTime + Q.playing.off - vidB.currentTime;
-      if (Math.abs(d) > 0.6) vidB.currentTime = vid.currentTime + Q.playing.off + 0.05;
-      else vidB.playbackRate = vid.playbackRate * (1 + Math.max(-0.5, Math.min(0.5, d * 5)));
-    } else vidB.playbackRate = vid.playbackRate;
-    lockRaf = requestAnimationFrame(lock);
+    const cw = Q.playing.cw, ch = Q.playing.ch;
+    if (vid.readyState >= 2 && cw) {
+      if (cnv.width !== cw || cnv.height !== ch) { cnv.width = cw; cnv.height = ch; }
+      const box = cnv.getBoundingClientRect(), vr = view.getBoundingClientRect();
+      const lx = Math.max(0, Math.min(cw, (vr.left + vr.width * Q.split - box.left) / (box.width || 1) * cw));
+      cx.drawImage(vid, cw, 0, cw, ch, 0, 0, cw, ch);                      // sonra (sağ yarı) tamamı
+      if (lx > 0) cx.drawImage(vid, 0, 0, lx, ch, 0, 0, lx, ch);           // önce (sol yarı), çizginin soluna
+    }
+    drawRaf = requestAnimationFrame(draw);
   };
-  vid.addEventListener('seeked', () => { if (!Q._syncing) syncB(true); });
+  const syncB = () => { if (!drawRaf && Q.playing && Q.playing.cmp) drawRaf = requestAnimationFrame(draw); };
   // iki videoyu aynı kareye getirip birlikte başlatır (karşılaştırmada iki taraf hep aynı an)
   const seekTo = (v, t) => new Promise(res => {
     if (Math.abs(v.currentTime - t) < 0.001 && v.readyState >= 2) return res();
@@ -97,14 +93,13 @@
   Q.syncStart = async (start, play = true) => {
     if (!Q.playing) return;
     Q._syncing = true;
-    const cmp = Q.playing.cmp;
-    vid.pause(); if (cmp) vidB.pause();
-    await Promise.all([ready(vid), cmp ? ready(vidB) : null]);
-    await Promise.all([seekTo(vid, Math.max(0, start)), cmp ? seekTo(vidB, Math.max(0, start) + Q.playing.off) : null]);
+    vid.pause();
+    await ready(vid);
+    await seekTo(vid, Math.max(0, start));
     Q._syncing = false;
+    syncB();
     if (!Q.playing || !play) return;
-    vidB.playbackRate = vid.playbackRate;
-    await Promise.all([vid.play().catch(() => { }), cmp ? vidB.play().catch(() => { }) : null]);
+    await vid.play().catch(() => { });
   };
   // önizleme videosu: işlem yapılmadıysa bulunduğun yerden 4 sn tüm ayarlarla işlenir, sonra önce/sonra oynar
   Q.klip = null;  // {job, t}
@@ -131,23 +126,23 @@
   };
   Q.togglePlay = async (klip) => {
     if (Q.klip) { KS.toast('Önizleme hazırlanıyor, bitince kendiliğinden oynayacak.'); return; }  // hazırlanırken basmak bir şeyi bozmasın
-    if (Q.playing) { if (vid.paused) Q.syncStart(vid.currentTime); else vid.pause(); return; }
+    if (Q.playing) { if (vid.paused) Q.syncStart(vid.ended || vid.currentTime >= (vid.duration || 1e9) - 0.05 ? 0 : vid.currentTime); else vid.pause(); return; }
     const res = klip && klip.path ? klip : (Q.done && Q.done.path ? Q.done : null), path = res ? res.path : (Q.src && Q.src.path);
     if (!path || (Q.src && Q.src.image && !res)) return;
     if (!res && Q.src && !Q.src.image) { try { await klipStart(); } catch (e) { KS.toast(KS.esc(e.message), 'err'); } return; }
     const off = res ? (res.off != null ? +res.off : +(Q.opts.bas || 0)) : 0;  // sonuç videosu seçilen aralığın başından başlar
     $('#kqLoad').hidden = false; $('#kqLoadT').textContent = 'Oynatma hazırlanıyor...';
     try {
-      let r = await vidUrl(path);
+      let r = null;
       // bitmiş sonuç + aynı ekran şekli: önce/sonra yan yana (çizgiyle) oynar
       const cmp = !!(res && Q.src && Q.w && (!Q.opts.bicim || Q.opts.bicim === 'kaynak') && Q.zoom >= 1);
       let rb = null;
-      if (cmp) { try { rb = await vidUrl(Q.src.path); } catch (e) { rb = null; } }
-      Q.playing = { path, off, dene: r.dene, cmp: !!rb, klip: !!(klip && klip.path) };
+      if (cmp) { try { rb = await KS.api('/api/oynat_cmp', { a: path, b: Q.src.path, off }); r = rb; } catch (e) { rb = null; } }
+      if (!r) r = await vidUrl(path);
+      Q.playing = { path, off, dene: !rb && r.dene, cmp: !!rb, cw: rb ? rb.w : 0, ch: rb ? rb.h : 0, klip: !!(klip && klip.path) };
       $('#kqVTag').textContent = res ? 'SONUÇ' : 'ORİJİNAL'; $('#kqVTag').classList.toggle('src', !res);
       const start = Q.playing.klip ? Math.max(0, +(klip.at || 0)) : Math.max(0, +tIn.value - off);
       vid.src = r.url;
-      if (rb) vidB.src = rb.url;
       showVid(true);
       await Q.syncStart(start);
     } catch (e) { Q.playing = null; KS.toast(KS.esc(e.message), 'err'); }
@@ -165,14 +160,13 @@
   };
   vid.onplay = vid.onpause = () => { if (Q.playing) { $('#kqPlay').innerHTML = vid.paused ? PLAY_SVG : PAUSE_SVG; if (!Q._syncing) syncB(); } };
   vid.onratechange = () => syncB();
-  vidB.onerror = () => { if (Q.playing && Q.playing.cmp) { Q.playing.cmp = false; showVid(true); } };
   vid.ontimeupdate = () => {
     if (!Q.playing || !Q.src) return;
     const t = Math.min(+tIn.max, vid.currentTime + Q.playing.off);
     tIn.value = t.toFixed(2); $('#kqTime').textContent = fmt(t); KS.paintRange(tIn);
     syncB();
   };
-  vid.onended = () => { if (Q.playing) Q.syncStart(0); };
+  vid.onended = () => { if (Q.playing) $('#kqPlay').innerHTML = PLAY_SVG; };  // sonda durur, başa sarıp tekrar tekrar oynamaz
   $('#kqPlay').onclick = () => Q.togglePlay();
   addEventListener('keydown', e => {
     if (Q.klip && e.key === 'Escape' && KS.page === 'kalite') { klipCancel(); e.preventDefault(); return; }
@@ -429,8 +423,7 @@
     handle.style.left = lx + 'px';
     if (Q.playing && Q.playing.cmp) {
       const box = { left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' };
-      Object.assign(vid.style, box); Object.assign(vidB.style, box);
-      vidB.style.clipPath = `inset(0 ${Math.max(0, w - (lx - left))}px 0 0)`;
+      Object.assign(vid.style, box); Object.assign($('#kqCnv').style, box);
     }
     aImg.style.imageRendering = bImg.style.imageRendering = Q.pix && Q.zoom > 1 ? 'pixelated' : 'auto';
   };
