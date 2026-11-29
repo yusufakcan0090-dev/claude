@@ -1,10 +1,16 @@
 {
-  "version": "1.16.9",
+  "version": "1.16.10",
   "date": "2026-11-28",
   "notes": [
-    "Kalite sayfasının üstüne ▶ Oynat butonu: açık dosyayı ya da bitmiş sonucu her zaman programın içinde oynatır"
+    "Oynat butonu zaman çubuğunun başına taşındı"
   ],
   "gecmis": [
+    {
+      "v": "1.16.10",
+      "notlar": [
+        "Oynat butonu zaman çubuğunun başına taşındı"
+      ]
+    },
     {
       "v": "1.16.9",
       "notlar": [

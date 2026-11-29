@@ -1706,3 +1706,7 @@ html[data-tema=acik] *{backdrop-filter:none!important}
 .kpl-bar input[type=range]{flex:1}
 .kpl-time{font-size:12px;color:#aab;min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
 .kpl-bar .btn.on{border-color:#7d8cff!important;color:#fff}
+.kq-playb{width:34px;height:34px;flex:none;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#4f8dff,#9b5cff);color:#fff;box-shadow:0 6px 18px -6px #7b6cffaa;transition:transform .15s}
+.kq-playb:hover{transform:scale(1.08)}
+.kq-playb svg{width:16px;height:16px;margin-left:2px}
+.kq-playb.done{box-shadow:0 0 0 2px #3fb56b,0 6px 18px -6px #3fb56baa}

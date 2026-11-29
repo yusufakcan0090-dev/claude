@@ -46,7 +46,7 @@
   };
   // ▶ Oynat: iş bittiyse sonucu (orijinalle karşılaştırmalı), yoksa açık dosyayı oynatır
   $('#kqPlay').onclick = () => { if (Q.done && Q.done.path) KS.player(Q.done.path, Q.done.src || (Q.src && Q.src.path)); else if (Q.src) KS.player(Q.src.path); };
-  Q.playBtn = () => { const b = $('#kqPlay'); if (!b) return; b.hidden = !(Q.src || (Q.done && Q.done.path)); b.textContent = Q.done && Q.done.path ? '▶ Sonucu oynat' : '▶ Oynat'; };
+  Q.playBtn = () => { const b = $('#kqPlay'); if (!b) return; b.hidden = !(Q.src || (Q.done && Q.done.path)); b.title = Q.done && Q.done.path ? 'Sonucu oynat (B ile orijinale geç)' : 'Oynat'; b.classList.toggle('done', !!(Q.done && Q.done.path)); };
   $('#kqPick').onclick = async () => { try { const f = await KS.api('/api/pick_any', {}); if (f && f.path) { if (f.kind && f.kind !== 'video' && f.kind !== 'image') return KS.toast('Bir video ya da fotoğraf seç', 'err'); Q.load(f.path); } } catch (e) { KS.toast(KS.esc(e.message), 'err'); } };
 
   /* --- ayarlar --- */
