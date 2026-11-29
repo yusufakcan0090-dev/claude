@@ -1,11 +1,16 @@
 {
-  "version": "1.16.0",
+  "version": "1.16.1",
   "date": "2026-11-28",
   "notes": [
-    "Yeni görünüm: gece mavisi, yumuşak cam kutular, mavi-mor butonlar",
-    "Akıcılık (FPS) daha iyi: RIFE 4.26 (olmazsa 4.25 ile devam eder)"
+    "Önizlemede yanlışlıkla çıkan \"ekran kartında yapay zekâ çalışmadı\" yazısı düzeltildi"
   ],
   "gecmis": [
+    {
+      "v": "1.16.1",
+      "notlar": [
+        "Önizlemede yanlışlıkla çıkan \"ekran kartında yapay zekâ çalışmadı\" yazısı düzeltildi"
+      ]
+    },
     {
       "v": "1.16.0",
       "notlar": [

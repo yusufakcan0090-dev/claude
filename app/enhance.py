@@ -722,8 +722,9 @@ def preview(path, t, opts, final=None):
     MW, MH = target_size(info["width"], info["height"], o["hedef"], o)
     o["_k"] = max(MW / max(1, info["width"]), MH / max(1, info["height"]))
     o["_img"], o["_final"] = is_image(path), bool(final)
-    if after.exists() and not final:
-        return key, W, H, bool(o["model"] != "klasik" and _AI_OK)
+    mark = d / "ai.txt"  # bu önizlemede yapay zekâ kullanıldı mı (önbellekten gelince doğru yazsın)
+    if after.exists() and mark.exists() and not final:
+        return key, W, H, mark.read_text("utf-8").strip() == "1"
     d.mkdir(parents=True, exist_ok=True)
     raw = d / "kare.png"
     seek = [] if is_image(path) else ["-ss", f"{float(t):.3f}"]
@@ -779,6 +780,7 @@ def preview(path, t, opts, final=None):
     run([FFMPEG, "-y", "-i", str(src), "-vf", _vf(post_filters(o, W, H)), "-q:v", "2", str(after)])
     if not after.exists():
         raise RuntimeError("Önizleme oluşturulamadı")
+    mark.write_text("1" if used_ai else "0", "utf-8")
     return key, W, H, used_ai
 
 
