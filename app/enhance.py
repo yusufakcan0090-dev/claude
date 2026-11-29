@@ -899,7 +899,8 @@ def unfinished():
         if not Path(st.get("path", "")).exists():
             shutil.rmtree(d, ignore_errors=True)
             continue
-        res.append({"id": d.name, "path": st["path"], "name": Path(st["path"]).name, "progress": st.get("progress", 0),
+        yv = (st.get("opts") or {}).get("yavas")
+        res.append({"id": d.name, "path": st["path"], "name": Path(st["path"]).name + (f" (ağır çekim {yv}x)" if yv else ""), "progress": st.get("progress", 0),
                     "done": len(st.get("done", [])), "total": st.get("total", 0), "updated": f.stat().st_mtime, "opts": st.get("opts") or {}})
     return sorted(res, key=lambda x: -x["updated"])
 

@@ -1,7 +1,8 @@
 {
- "version": "1.14.0",
+ "version": "1.14.1",
  "date": "2026-11-28",
  "notes": [
+  "Ağır çekim yarım kalırsa listede \"(ağır çekim)\" diye görünüyor; devam edince Kalite ayarlarına ağır çekim karışmıyor",
   "Yeni: Araçlar bölümü geri geldi",
   "Konuşmayı Temizle: yapay zekâ (DeepFilterNet3) konuşmayı ayırır; uğultu, fan, rüzgâr, klavye, kalabalık sesi gider. Hafif / Orta / Tam. Ekran kartı gerekmez",
   "Ağır Çekim: 2x / 4x / 8x, yapay zekâ ara karelerle akıcı; ses kapalı ya da yavaşlatılmış",

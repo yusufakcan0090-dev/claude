@@ -28,7 +28,7 @@
     try {
       const r = await KS.api('/api/kalite/info?path=' + encodeURIComponent(path));
       if (Q.brush) { Q.brush = null; mask = null; bBox.hidden = true; }
-      Q.src = r; Q.opts = Object.assign({}, DEF, r.opts, opts || {}, opts ? {} : { bas: 0, bit: 0 });
+      Q.src = r; Q.opts = Object.assign({}, DEF, r.opts, opts || {}, opts ? {} : { bas: 0, bit: 0 }); delete Q.opts.yavas; delete Q.opts.yavas_ses;  // ağır çekim ayarı Kalite'ye taşınmasın
       $('#page-kalite').classList.toggle('kq-photo', !!r.image);
       $('#kqName').textContent = r.image ? `${r.name} · ${r.width}×${r.height} · Fotoğraf` : `${r.name} · ${r.width}×${r.height} · ${Math.round(r.fps)} FPS · ${fmt(r.duration)}`;
       const t = $('#kqT'); t.max = Math.max(.1, r.duration - .05).toFixed(2); t.value = Math.min(r.duration / 3, r.duration).toFixed(2); KS.paintRange(t);
