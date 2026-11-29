@@ -40,12 +40,13 @@ TOOLS = {
         "url": ("https://github.com/nihui/rife-ncnn-vulkan/releases/download/20221029/rife-ncnn-vulkan-20221029-windows.zip" if IS_WIN
                 else "https://github.com/nihui/rife-ncnn-vulkan/releases/download/20221029/rife-ncnn-vulkan-20221029-ubuntu.zip"),
         "exe": "rife-ncnn-vulkan" + EXE,
-    },    # yeni RIFE (v4.25): daha az bulanık ara kare; çalışmazsa eski sürüme dönülür
+    },    # yeni RIFE (v4.26, yedeği v4.25): daha az bulanık ara kare; çalışmazsa eski sürüme dönülür
     "rife4": {
-        "url": ("https://raw.githubusercontent.com/yusufakcan0090-dev/claude/araclar/rife-bek-20250112-windows.zip" if IS_WIN
+        "url": ("https://raw.githubusercontent.com/yusufakcan0090-dev/claude/araclar/rife-bek-20251129-windows.zip" if IS_WIN
                 else "https://github.com/nihui/rife-ncnn-vulkan/releases/download/20221029/rife-ncnn-vulkan-20221029-ubuntu.zip"),
         "exe": "rife-ncnn-vulkan" + EXE,
-        "model": "rife-v4.25" if IS_WIN else "rife-v4.6",
+        "model": "rife-v4.26" if IS_WIN else "rife-v4.6",
+        "yedek": "rife-v4.25" if IS_WIN else None,
     },
 }
 # model -> (dosya adı, ölçek)
@@ -321,6 +322,29 @@ def _rife_chunk(job, tools, cur, work, X, QV, start, n, total, mult, height, sp,
     return dout
 
 
+def _rife_tools(job, state):
+    """Kullanılacak RIFE'lar sırayla [(exe, model)]: v4.26, yedek v4.25, en son eski v4.6.
+    Yarım kalan iş hangi modelle başladıysa onunla bitirilir (parçalar birbirini tutsun)."""
+    out = []
+    t = TOOLS["rife4"]
+    try:
+        exe = ensure_tool("rife4", job, 0.04, 0.06)
+    except Exception:
+        exe = tool_path("rife4")  # yeni paket inmediyse eldeki eski paketle devam
+    if exe:
+        for m in (t.get("model"), t.get("yedek")):
+            if m and (exe.parent / m).is_dir() and (exe, m) not in out:
+                out.append((exe, m))
+    try:
+        out.append((ensure_tool("rife", job, 0.04, 0.06), "rife-v4.6"))
+    except Exception:
+        pass
+    if state and state.get("use_rife"):
+        first = state.get("rife_model") or "rife-v4.25"  # eski yarım işler v4.25 ile başlamıştı
+        out.sort(key=lambda x: x[1] != first)
+    return out
+
+
 def settings(s=None):
     o = dict(DEFAULT)
     o.update(load_settings().get("kalite_ayar") or {})
@@ -329,17 +353,19 @@ def settings(s=None):
 
 
 # ---------------------------------------------------------------- araçlar
-def tool_path(name):
+def tool_path(name, need_model=False):
     d = AI / name
     if not d.exists():
         return None
     for p in d.rglob(TOOLS[name]["exe"]):
+        if need_model and TOOLS[name].get("model") and not (p.parent / TOOLS[name]["model"]).is_dir():
+            return None  # eski paket: yeni model yok, yeniden indirilsin
         return p
     return None
 
 
 def ensure_tool(name, job=None, lo=0.0, hi=0.05):
-    p = tool_path(name)
+    p = tool_path(name, need_model=True)
     if p:
         return p
     from curl_cffi import requests as creq
@@ -937,11 +963,7 @@ def process(job, path, opts, resume=None):
     use_rife = mult > 1.01 and o.get("fps_ai", True)
     rife_tools = []  # (exe, model): önce yeni, olmazsa eski
     if use_rife:
-        for nm in ("rife4", "rife"):
-            try:
-                rife_tools.append((ensure_tool(nm, job, 0.04, 0.06), TOOLS[nm].get("model", "rife-v4.6")))
-            except Exception:
-                pass
+        rife_tools = _rife_tools(job, state)
         use_rife = bool(rife_tools)
     use_face = bool(o.get("yuz"))
     if use_face:
@@ -971,7 +993,8 @@ def process(job, path, opts, resume=None):
         try:
             (work / "durum.json").write_text(json.dumps({"path": str(path), "opts": opts, "done": sorted(done), "total": total_chunks, "chunk": chunk_size["v"],
                                                          "progress": round(progress, 4), "use_ai": use_ai, "use_face": use_face,
-                                                         "use_rife": use_rife, "rife_v": RIFE_V, "codec": o["codec"]}), "utf-8")
+                                                         "use_rife": use_rife, "rife_v": RIFE_V, "codec": o["codec"],
+                                                         "rife_model": rife_tools[0][1] if rife_tools else None}), "utf-8")
         except Exception:
             pass
 

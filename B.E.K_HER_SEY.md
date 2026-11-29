@@ -42,7 +42,7 @@ Kick/YouTube yayınlarından ve videolardan kesit (klip) çıkaran, düzenleyen 
 - **Netlik:** süper örnekleme (çizgiler pürüzsüz), keskinlik (kenar maskeli iki katmanlı), detay, gürültü, kenar yumuşatma, titreme giderme, blok/bant temizleme
 - **Yüz:** GFPGAN / CodeFormer ile yüz düzeltme
 - **Renk:** otomatik renk, parlaklık, kontrast, canlılık, sıcaklık, gamma, gölge/parlak alan, vinyet, gren
-- **FPS:** 30/60/90/120/Özel, RIFE v4.25 ara kare (olmazsa v4.6); sahne geçişi/flaşta karıştırmaz, animede tekrar eden kareleri atlar (eşit hız), parçalar arası 6 kare bindirme, 1500px üstü UHD modu; düşürme de çalışır
+- **FPS:** 30/60/90/120/Özel, RIFE v4.26 ara kare (olmazsa v4.25, sonra v4.6; paket araclar/rife-bek-20251129; yarım iş başladığı modelle biter: durum.json rife_model); sahne geçişi/flaşta karıştırmaz, animede tekrar eden kareleri atlar (eşit hız), parçalar arası 6 kare bindirme, 1500px üstü UHD modu; düşürme de çalışır
 - **Çıktı:** kalite (Üst düzey = x265 10-bit / x264 düşük CRF), kayıpsız ara kareler, H.264/H.265, ses temizleme/dengeleme
 - **Serbest ayar:** Anime motoru (Otomatik/HFA2k), Gerçek görüntü motoru (UltraSharp/Nomos8k/Siax/LSDIR+), CRF, kodlama hızı, 10-bit, ses kbps, yapay zekâ parça boyutu
 - **⭐ Benim ayarlarım:** ayarları isimle kaydet, tek tıkla uygula. Hazır ayarlar kaldırıldı
