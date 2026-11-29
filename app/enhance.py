@@ -943,7 +943,7 @@ def unfinished():
         except Exception:
             shutil.rmtree(d, ignore_errors=True)
             continue
-        if not Path(st.get("path", "")).exists():
+        if not Path(st.get("path", "")).exists() or (st.get("opts") or {}).get("_out_dir"):  # önizleme klibi yarım iş sayılmaz
             shutil.rmtree(d, ignore_errors=True)
             continue
         yv = (st.get("opts") or {}).get("yavas")
@@ -1008,7 +1008,7 @@ def process(job, path, opts, resume=None):
     use_face = bool(o.get("yuz"))
     if use_face:
         ensure_face(job, 0.06, 0.09, o.get("yuz_model") or "gfpgan")
-    folder = Path(load_settings().get("cikti_klasoru") or (Path.home() / "Videos"))
+    folder = Path(o.get("_out_dir") or load_settings().get("cikti_klasoru") or (Path.home() / "Videos"))  # önizleme klibi önbelleğe yazar
     folder.mkdir(parents=True, exist_ok=True)
     tag = size_tag(W, H) + (f"_agir_cekim_{yavas}x" if yavas > 1 else "")
     out = folder / f"{safe_name(path.stem, 60)}_{tag}.mp4"

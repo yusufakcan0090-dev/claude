@@ -1717,3 +1717,5 @@ html[data-tema=acik] *{backdrop-filter:none!important}
 .kq-vidb{z-index:2}
 #kqVid.cmp{z-index:1}
 #kqHandle,.kq-tag{z-index:4}
+.kq-klips{height:30px;border-radius:9px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);color:#dfe3f5;font-size:12px;padding:0 6px;cursor:pointer}
+.kq-klips option{background:#14162a}

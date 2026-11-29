@@ -1,10 +1,18 @@
 {
-  "version": "1.16.12",
+  "version": "1.16.13",
   "date": "2026-11-28",
   "notes": [
-    "İş bitince ▶ ile önce/sonra çizgisi oynarken de duruyor: solda orijinal, sağda sonuç aynı anda oynar, çizgiyi kaydırabilirsin"
+    "Önizleme videosu (Topaz gibi): ▶'ye basınca seçtiğin süre (2-30 sn) tüm ayarlarla işlenir, sonra önce/sonra çizgisiyle oynar",
+    "Önce ve sonra videoları aynı karede kilitli oynar; döngü, kare kare ilerleme, Esc ile önizlemeye dönüş"
   ],
   "gecmis": [
+    {
+      "v": "1.16.13",
+      "notlar": [
+        "Önizleme videosu (Topaz gibi): ▶'ye basınca seçtiğin süre (2-30 sn) tüm ayarlarla işlenir, sonra önce/sonra çizgisiyle oynar",
+        "Önce ve sonra videoları aynı karede kilitli oynar; döngü, kare kare ilerleme, Esc ile önizlemeye dönüş"
+      ]
+    },
     {
       "v": "1.16.12",
       "notlar": [

@@ -230,6 +230,7 @@ KS.trackJob = id => { lastJobStatus[id] = 'bekliyor'; KS.kickJobs(); };
 
 KS.onJobFinished = j => {
   KS.hooks.jobDone.forEach(f => f(j));
+  if (j.kind === 'onizleme' && (j.status !== 'hata' || /ptal edildi/.test(j.message || ''))) return;  // önizleme videosu Kalite'de kendisi açılır
   if (j.status === 'hata') {
     KS.toast('<b>Olmadı:</b> ' + KS.esc(j.title) + '<br><span style="color:var(--muted);font-size:12px">' + KS.esc(j.message) + '</span>', 'err', [], 9000);
     return;

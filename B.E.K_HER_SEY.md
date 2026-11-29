@@ -1,7 +1,7 @@
 # B.E.K: Uygulamanın her şeyi
 
 **B.E.K** = **B**ul · **E**ditle · **K**aliteyi artır (eski adı: Kesit Stüdyosu)
-Sürüm: **1.16.12** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
+Sürüm: **1.16.13** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
 
 ---
 
@@ -162,6 +162,7 @@ app/
 
 ## 9. Sürüm geçmişi (özet)
 - **1.12.x:** Görev çubuğu simgesi (AppUserModelID); B.E.K adı ve "bek" logosu, BEK_Kurulum.exe; serbest büyütme (1x–4x/Özel); süper örnekleme; 4 modele inen sade model kartları; hazır ayarlar kaldırıldı; bölüm bölüm sıfırlama; canlı sıcaklık; işler sol menüde halka; FPS düşürme ve dosya adı düzeltmeleri; masaüstü simgesi yenileme
+- **1.16.13:** Önizleme videosu: POST /api/kalite/klip {path,t,opts,sure 1-30} -> "onizleme" işi (enhance.process, opts._out_dir=CACHE/klip/<md5>, yarım iş sayılmaz, son 20 saklanır; hazırsa ready). Arayüz: #kqKlipS süre seçici (localStorage bek_klip_sure), ▶ işi başlatır/tekrar basınca iptal, bitince karşılaştırmalı oynar; Q.lastKlip aynı ayar+aralıkta yeniden kullanılır. Q.syncStart: iki video duraklatılıp aynı kareye sarılır (seeked bekler) sonra birlikte başlar (başlangıç, devam, döngü)
 - **1.16.12:** Karşılaştırmalı oynatma: sonuç (#kqVid) + orijinal (#kqVidB, clip-path ile çizginin solu) aynı kutuda (Q.layout), bicim=kaynak iken; senkron: seeked/pause ile tam eşitleme, oynarken rAF ile hız ayarı (±%50), >0.6 sn kaymada atlama
 - **1.16.11:** Önizleme içi oynatma (#kqVid, Q.togglePlay/stopPlay): ▶, boşluk, ← → kare, Esc; kaydırıcı videoyu sarar; ayar değişince/sayfa değişince durur; bitince sonuç (bas ofsetiyle). POST /api/oynat {path, zorla}: h264/vp9/av1 8-bit doğrudan, hevc önce doğrudan (dene), açılmazsa/ProRes vb. CACHE/oynat/<md5>.mp4 H.264 kopya (≤1920, aynı FPS, 7 gün)
 - **1.16.10:** #kqPlay zaman çubuğunun (kq-bar) başında yuvarlak ▶ (kq-playb; sonuç varsa yeşil halka)
@@ -210,7 +211,7 @@ app/
 
 ```
 B.E.K projesine devam ediyoruz. Bana "çarım 👑" diye hitap et, Türkçe ve kısa konuş.
-Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.12.
+Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.13.
 Güncelleme: app/version.json sürüm+not → bash kur/derle.sh → commit → git push origin HEAD:kesit-studyosu (programlar kendisi günceller).
 Bilgisayarımdaki klasöre (C:\Users\yusuf\Desktop\KesitStudyosu) dosya yazma; sadece okuyabilirsin.
 Dosya yapısı ve özellikler için depodaki B.E.K_HER_SEY.md'yi oku.

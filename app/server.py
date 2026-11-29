@@ -159,6 +159,39 @@ def api_kalite_start():
     return jsonify(job=j.id)
 
 
+@app.post("/api/kalite/klip")
+def api_kalite_klip():
+    """Önizleme videosu: seçili andan itibaren kısa bir parçayı tüm ayarlarla işler (önce/sonra oynatmak için).
+    Aynı ayarlarla daha önce yapıldıysa hazır olanı döndürür."""
+    import hashlib
+    import json as _json
+    d = request.get_json(force=True) or {}
+    path = d.get("path") or ""
+    if not Path(path).exists() or enhance.is_image(path):
+        return jsonify(error="Video bulunamadı"), 400
+    info = probe(path)
+    full = float(info["duration"] or 0)
+    sure = max(1.0, min(30.0, float(d.get("sure") or 5)))
+    t = max(0.0, min(float(d.get("t") or 0), max(0.0, full - sure)))
+    opts = {k: v for k, v in (d.get("opts") or {}).items() if not str(k).startswith("_")}
+    opts.update(bas=round(t, 3), bit=round(min(full, t + sure), 3))
+    key = hashlib.md5(_json.dumps([path, Path(path).stat().st_mtime, opts], sort_keys=True).encode()).hexdigest()[:16]
+    out_dir = CACHE / "klip" / key
+    hazir = [f for f in out_dir.glob("*.mp4")] if out_dir.exists() else []
+    if hazir:
+        return jsonify(path=str(hazir[0]), t=t, ready=True)
+    shutil = __import__("shutil")
+    shutil.rmtree(out_dir, ignore_errors=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    root = CACHE / "klip"  # eski klipler (20'den fazlası) silinir
+    olds = sorted((x for x in root.iterdir() if x.is_dir() and x != out_dir), key=lambda x: x.stat().st_mtime)
+    for x in olds[:-20]:
+        shutil.rmtree(x, ignore_errors=True)
+    opts["_out_dir"] = str(out_dir)
+    j = JOBS.start("onizleme", "Önizleme videosu: " + Path(path).stem[:30], enhance.process, path, opts, heavy=True)
+    return jsonify(job=j.id, t=t)
+
+
 def _kalite_running():
     return {j.extra.get("resume") for j in JOBS.jobs.values() if j.kind == "kalite" and j.status in ("calisiyor", "bekliyor")}
 
