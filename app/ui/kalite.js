@@ -51,7 +51,7 @@
   const seg = (key, list, cur) => {
     const labs = list.map(x => segLab(x[1])), sub = labs.some(l => l[1]), n = list.length;
     const cols = labs.every(l => l[0].length <= (sub ? 4 : 7)) ? Math.min(n, 6) : n <= 3 ? n : n === 4 ? 2 : 3;
-    return `<div class="seg kq-seg${sub ? ' kq-seg2' : ''}" data-k="${key}" style="--c:${cols}">${list.map(([v, , tip], i) => `<button data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}" ${tip ? `title="${tip}"` : ''}><b>${labs[i][0]}</b>${labs[i][1] ? `<small>${labs[i][1]}</small>` : ''}</button>`).join('')}</div>`;
+    return `<div class="seg kq-seg${sub ? ' kq-seg2' : ''}${sub && cols >= 3 ? ' kq-narrow' : ''}" data-k="${key}" style="--c:${cols}">${list.map(([v, , tip], i) => `<button data-v="${v}" class="${String(cur) === String(v) ? 'on' : ''}" ${tip ? `title="${tip}"` : ''}><b>${labs[i][0]}</b>${labs[i][1] ? `<small>${labs[i][1]}</small>` : ''}</button>`).join('')}</div>`;
   };
   const sl = (key, label, min, max, cur, hint) => `<div class="kq-sl"><div><span>${label}</span><b id="kqv_${key}">${cur}</b></div><input type="range" min="${min}" max="${max}" value="${cur}" data-r="${key}">${hint ? `<small>${hint}</small>` : ''}</div>`;
   const DEF = { model: 'hizli', olcek: 2, hedef: 'x2', keskin: 65, gurultu: 25, blok: true, parlak: 0, kontrast: 0, doygun: 0, fps: 'kaynak', fps_ai: true,
@@ -124,7 +124,7 @@
   const boyutHtml = (o, img) => {
     const d = outDims(o), k = d && Q.src ? Math.max(d[0] / Q.src.width, d[1] / Q.src.height) : 0;
     const tile = ([v, n, sub]) => `<button data-v="${v}" class="${String(o.hedef) === v ? 'on' : ''}"><b>${n}</b>${sub ? `<small>${sub}</small>` : ''}</button>`;
-    return `<div class="kq-h">Kaç kat büyüsün?</div><div class="seg kq-seg kq-ups kq-seg2" data-k="hedef" style="--c:5">${UPS.map(tile).join('')}</div>
+    return `<div class="kq-h">Kaç kat büyüsün?</div><div class="seg kq-seg kq-ups kq-seg2 kq-narrow" data-k="hedef" style="--c:5">${UPS.map(tile).join('')}</div>
       ${o.hedef === 'ozel' ? `<div class="kq-nums"><label class="kq-num"><span>Genişlik</span><input type="number" class="inp" data-n="ozel_w" min="64" max="16384" placeholder="otomatik" value="${o.ozel_w || ''}"></label><b>×</b><label class="kq-num"><span>Yükseklik</span><input type="number" class="inp" data-n="ozel_h" min="64" max="16384" placeholder="otomatik" value="${o.ozel_h || ''}"></label></div><small class="kq-note">Birini boş bırakırsan oran korunur (ör. genişlik 2560, yükseklik boş).</small>` : ''}
       ${d ? `<div class="kq-outd"><span>${Q.src.width}×${Q.src.height}</span><i>→</i><b>${d[0]}×${d[1]}</b><em>${kName(d)}${k > 1.01 ? ' · ' + k.toFixed(1).replace('.', ',') + ' kat büyütme' : k < 0.99 ? ' · küçültme' : ' · aynı boyut'}</em></div>` : ''}
       ${o.bicim && o.bicim !== 'kaynak' ? `<small class="kq-note">Biçim ${o.bicim.slice(0, -1)} seçili: çözünürlük o şekle göre ayarlanır.</small>` : ''}

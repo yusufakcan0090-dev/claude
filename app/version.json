@@ -1,10 +1,16 @@
 {
-  "version": "1.16.1",
+  "version": "1.16.2",
   "date": "2026-11-28",
   "notes": [
-    "Önizlemede yanlışlıkla çıkan \"ekran kartında yapay zekâ çalışmadı\" yazısı düzeltildi"
+    "Kalite ayarlarındaki seçimler yenilendi: ayrı ayrı kartlar, seçili olan net belli oluyor"
   ],
   "gecmis": [
+    {
+      "v": "1.16.2",
+      "notlar": [
+        "Kalite ayarlarındaki seçimler yenilendi: ayrı ayrı kartlar, seçili olan net belli oluyor"
+      ]
+    },
     {
       "v": "1.16.1",
       "notlar": [

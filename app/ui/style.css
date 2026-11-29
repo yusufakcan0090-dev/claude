@@ -1662,3 +1662,33 @@ body.on-kalite .jobs-dock.only-kq{display:none}
 .ai-head,.ai-in{border-color:rgba(255,255,255,.07)!important}
 .ai-in textarea{background:rgba(0,0,0,.3)!important;border-color:rgba(255,255,255,.1)!important}
 html[data-tema=acik] *{backdrop-filter:none!important}
+/* seçenek kartları (alt yazılı seçimler): ayrı ayrı kart + radyo işareti */
+#page-kalite .kq-seg.kq-seg2{background:none!important;border:0!important;padding:0!important;gap:6px!important;box-shadow:none!important}
+#page-kalite .kq-seg2 button{flex:1 1 calc(100% / var(--c) - 6px)!important;position:relative;align-items:flex-start!important;justify-content:center!important;text-align:left!important;padding:9px 12px 9px 36px!important;min-height:50px!important;border-radius:12px!important;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important;transition:border-color .15s,background .15s}
+#page-kalite .kq-seg2 button::before{content:"";position:absolute;left:12px;top:50%;width:16px;height:16px;margin-top:-8px;border-radius:50%;border:2px solid rgba(255,255,255,.22);box-sizing:border-box;transition:.15s}
+#page-kalite .kq-seg2 button:hover{border-color:rgba(255,255,255,.2)!important;background:rgba(255,255,255,.06)!important}
+#page-kalite .kq-seg2 button b{font-size:13px!important;font-weight:650!important;color:#eef0ff}
+#page-kalite .kq-seg2 button small{font-size:11px!important;color:#8f97b8!important}
+#page-kalite .kq-seg2 button.on{background:linear-gradient(135deg,rgba(79,141,255,.16),rgba(155,92,255,.10))!important;border-color:#7d8cff!important;box-shadow:0 0 0 1px #7d8cff inset,0 8px 22px -14px #7b6cff!important}
+#page-kalite .kq-seg2 button.on::before{border:0;background:radial-gradient(circle,#fff 0 3px,transparent 3.5px),linear-gradient(135deg,#4f8dff,#9b5cff);box-shadow:0 0 10px #7b6cff88}
+#page-kalite .kq-seg2 button.on small{color:#b9c4ff!important}
+/* büyütme kutucukları dar: radyo yok, ortalı */
+#page-kalite .kq-ups.kq-seg2 button{align-items:center!important;text-align:center!important;padding:9px 4px!important}
+#page-kalite .kq-ups.kq-seg2 button::before{display:none}
+/* dar (3+ sütun) seçenekler: radyo yok, ortalı, kelime bölünmesin */
+#page-kalite .kq-narrow.kq-seg2 button{align-items:center!important;text-align:center!important;padding:9px 4px!important;min-height:46px!important}
+#page-kalite .kq-narrow.kq-seg2 button::before{display:none}
+#page-kalite .kq-seg2 button b{overflow-wrap:normal!important;word-break:keep-all;white-space:nowrap}
+#page-kalite .kq-narrow.kq-seg2 button b{font-size:12.5px!important}
+/* model kartları: seçili hali yumuşak */
+#page-kalite .kq-models2 button{background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important}
+#page-kalite .kq-models2 button:hover{border-color:rgba(255,255,255,.2)!important;background:rgba(255,255,255,.06)!important}
+#page-kalite .kq-models2 button.on{background:linear-gradient(135deg,rgba(79,141,255,.16),rgba(155,92,255,.10))!important;border-color:#7d8cff!important;box-shadow:0 0 0 1px #7d8cff inset,0 8px 22px -14px #7b6cff!important}
+#page-kalite .kq-models2 .km-ic{background:rgba(255,255,255,.06)!important}
+#page-kalite .kq-models2 button.on .km-ic{background:linear-gradient(135deg,#4f8dff,#9b5cff)!important}
+#page-kalite .kq-seg2 button b{white-space:normal!important;word-break:keep-all!important;overflow-wrap:normal!important}
+/* alt yazısız seçimler de aynı kart görünümünde */
+#page-kalite .kq-seg[style*="--c"]:not(.kq-seg2){background:none!important;border:0!important;padding:0!important;gap:6px!important}
+#page-kalite .kq-seg[style*="--c"]:not(.kq-seg2) button{flex:1 1 calc(100% / var(--c) - 6px)!important;min-height:40px!important;border-radius:11px!important;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important;color:#dfe3f5!important}
+#page-kalite .kq-seg[style*="--c"]:not(.kq-seg2) button:hover{border-color:rgba(255,255,255,.2)!important;background:rgba(255,255,255,.06)!important}
+#page-kalite .kq-seg[style*="--c"]:not(.kq-seg2) button.on{background:linear-gradient(135deg,rgba(79,141,255,.16),rgba(155,92,255,.10))!important;border-color:#7d8cff!important;box-shadow:0 0 0 1px #7d8cff inset,0 8px 22px -14px #7b6cff!important;color:#fff!important}
