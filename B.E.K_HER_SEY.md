@@ -1,7 +1,7 @@
 # B.E.K: Uygulamanın her şeyi
 
 **B.E.K** = **B**ul · **E**ditle · **K**aliteyi artır (eski adı: Kesit Stüdyosu)
-Sürüm: **1.16.17** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
+Sürüm: **1.16.18** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
 
 ---
 
@@ -162,6 +162,7 @@ app/
 
 ## 9. Sürüm geçmişi (özet)
 - **1.12.x:** Görev çubuğu simgesi (AppUserModelID); B.E.K adı ve "bek" logosu, BEK_Kurulum.exe; serbest büyütme (1x–4x/Özel); süper örnekleme; 4 modele inen sade model kartları; hazır ayarlar kaldırıldı; bölüm bölüm sıfırlama; canlı sıcaklık; işler sol menüde halka; FPS düşürme ve dosya adı düzeltmeleri; masaüstü simgesi yenileme
+- **1.16.18:** Otomatik güncelleme: Kalite'de bitmiş sonuç (Q.done), oynatma ya da hazırlanan önizleme klibi varken beklemez, yeniden başlatmaz
 - **1.16.17:** core.probe: dönme (side_data rotation / rotate etiketi) 90/270'te w,h yer değiştirir; SAR≠1 ise ekran genişliği; VFR (r_frame_rate > avg*1.25) ise ortalamaya en yakın standart FPS; hdr (smpte2084/arib-std-b67). enhance.src_fix: SAR kare yapılır, HDR zscale+tonemap mobius ile SDR'ye (zscale yoksa atlanır); parça çıkarmada fps=sfps (VFR'de kare sayısı doğru), önizleme ve klasik yolda da src_fix; durum.json'a wh (boyut değişirse parçalar yeniden). oynat_cmp orijinale src_fix. Kalite: başka dosya açılınca Q.done temizlenir. Dönüştür: GIF video sayılır (MP4/WEBM/MOV...)
 - **1.16.16:** preview(): kare.png ve on.png -pix_fmt rgb24 (10 bit kaynakta rgb48 PNG çıkıyordu, Real-ESRGAN/ncnn bozuk pembe ızgaralı çıktı veriyordu; video yolu JPG olduğu için etkilenmiyordu). Önizleme anahtarına "8bit" eklendi, bozuk önbellek kullanılmaz
 - **1.16.15:** Önce/sonra oynatma tek video: /api/oynat_cmp orijinal+sonucu hstack eder (her yarı ≤1920x2160, sonuç FPS'i), arayüz #kqCnv canvas'ta çizgiye göre çizer; iki video senkronu (vidB, hız oynatma) kaldırıldı. Sonda durur, başa sarmaz; ▶ sondaysa baştan oynatır
@@ -215,7 +216,7 @@ app/
 
 ```
 B.E.K projesine devam ediyoruz. Bana "çarım 👑" diye hitap et, Türkçe ve kısa konuş.
-Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.17.
+Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.18.
 Güncelleme: app/version.json sürüm+not → bash kur/derle.sh → commit → git push origin HEAD:kesit-studyosu (programlar kendisi günceller).
 Bilgisayarımdaki klasöre (C:\Users\yusuf\Desktop\KesitStudyosu) dosya yazma; sadece okuyabilirsin.
 Dosya yapısı ve özellikler için depodaki B.E.K_HER_SEY.md'yi oku.

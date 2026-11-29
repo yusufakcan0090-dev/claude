@@ -1,15 +1,16 @@
 {
-  "version": "1.16.17",
+  "version": "1.16.18",
   "date": "2026-11-29",
   "notes": [
-    "Telefonla dik çekilen videolar artık yan yatmıyor, doğru çıkıyor.",
-    "Kare hızı değişen videolar (telefon, OBS, ekran kaydı) artık yarıda kesilmiyor.",
-    "iPhone HDR videolarda renkler soluk çıkmıyor.",
-    "Eski DVD gibi videolarda görüntü basık/uzun çıkmıyor.",
-    "Yeni video açınca önceki videonun 'Bitti' kutusu kalmıyor.",
-    "Dönüştür: GIF artık MP4'e (ve diğer video biçimlerine) çevrilebiliyor."
+    "Kalite artırma bitince sonuç ekrandayken program artık kendi kendine güncellenip yeniden başlamıyor (sonuç kutusu kaybolmuyor)."
   ],
   "gecmis": [
+    {
+      "v": "1.16.18",
+      "notlar": [
+        "Kalite artırma bitince sonuç ekrandayken program artık kendi kendine güncellenip yeniden başlamıyor (sonuç kutusu kaybolmuyor)."
+      ]
+    },
     {
       "v": "1.16.17",
       "notlar": [

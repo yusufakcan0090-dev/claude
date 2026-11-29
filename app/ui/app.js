@@ -483,7 +483,8 @@ KS.autoUpdateTick = async () => {
   const typing = Date.now() - KS._lastInput < 45000;
   const modal = $('#modalRoot') && $('#modalRoot').classList.contains('show');
   const chatting = KS.ai && KS.ai.busy;
-  if (busy || typing || modal || chatting) return;  // iş varken ya da kullanırken bölme
+  const Q = KS.kalite, ekran = Q && (Q.done || Q.playing || Q.klip);  // bitmiş sonuç / önizleme / oynatma ekrandayken yeniden başlayıp silmesin
+  if (busy || typing || modal || chatting || ekran) return;  // iş varken ya da kullanırken bölme
   KS._autoUpd = true;
   try {
     if (KS.editor && KS.editor.flush) await KS.editor.flush();
