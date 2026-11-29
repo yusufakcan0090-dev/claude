@@ -242,6 +242,11 @@ KS.onJobFinished = j => {
       { label: '▶ Oynat', primary: true, fn: () => KS.api('/api/play', { path: r.path }) },
       { label: 'Klasörde göster', fn: () => KS.api('/api/reveal', { path: r.path }) },
     ], 8000);
+  } else if (j.kind === 'arac' && r.path) {
+    KS.toast('✓ <b>' + KS.esc(j.title.replace(/:.*$/, '')) + ' hazır</b><br><span style="color:var(--muted);font-size:12px">' + KS.esc(r.name || '') + '</span>', 'ok', [
+      { label: '▶ Oynat', primary: true, fn: () => KS.api('/api/play', { path: r.path }) },
+      { label: 'Klasörde göster', fn: () => KS.api('/api/reveal', { path: r.path }) },
+    ], 8000);
   } else if (j.kind === 'analiz') {
     KS.toast(`✨ <b>${r.count} an bulundu</b>`, 'ok', [{ label: 'Göster', primary: true, fn: () => { KS.go('finder'); KS.finder.showAnalysis(r.analysis); } }]);
   } else if (j.kind === 'indir' && r.project && r.open) {

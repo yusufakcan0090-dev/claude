@@ -41,6 +41,13 @@ TOOLS = {
                 else "https://github.com/nihui/rife-ncnn-vulkan/releases/download/20221029/rife-ncnn-vulkan-20221029-ubuntu.zip"),
         "exe": "rife-ncnn-vulkan" + EXE,
     },    # yeni RIFE (v4.25): daha az bulanık ara kare; çalışmazsa eski sürüme dönülür
+    # konuşma temizleme (DeepFilterNet3, MIT/Apache): tek dosya, model içinde; ekran kartı gerekmez
+    "deepfilter": {
+        "url": ("https://github.com/Rikorose/DeepFilterNet/releases/download/v0.5.6/deep-filter-0.5.6-x86_64-pc-windows-msvc.exe" if IS_WIN
+                else "https://github.com/Rikorose/DeepFilterNet/releases/download/v0.5.6/deep-filter-0.5.6-x86_64-unknown-linux-musl"),
+        "exe": "deep-filter" + EXE,
+        "raw": True,
+    },
     "rife4": {
         "url": ("https://raw.githubusercontent.com/yusufakcan0090-dev/claude/araclar/rife-bek-20250112-windows.zip" if IS_WIN
                 else "https://github.com/nihui/rife-ncnn-vulkan/releases/download/20221029/rife-ncnn-vulkan-20221029-ubuntu.zip"),
@@ -344,6 +351,12 @@ def ensure_tool(name, job=None, lo=0.0, hi=0.05):
         return p
     from curl_cffi import requests as creq
     AI.mkdir(parents=True, exist_ok=True)
+    if TOOLS[name].get("raw"):  # zip değil, doğrudan program dosyası
+        dest = AI / name / TOOLS[name]["exe"]
+        _download(TOOLS[name]["url"], dest, job, lo, hi, f"Yapay zekâ aracı indiriliyor ({name}, ilk seferlik)")
+        if not IS_WIN:
+            dest.chmod(0o755)
+        return dest
     z = AI / (name + ".zip")
     if job:
         job.set(lo, f"Yapay zekâ aracı indiriliyor ({name}, ilk seferlik)...")
@@ -917,6 +930,11 @@ def process(job, path, opts, resume=None):
     dur = t1 - t0
     W, H = out_size(info["width"], info["height"], o)
     tfps = sfps if o["fps"] == "kaynak" else max(1.0, min(240.0, float(o.get("ozel_fps") or sfps))) if o["fps"] == "ozel" else float(o["fps"])
+    yavas = int(o.get("yavas") or 0) if str(o.get("yavas") or "0").isdigit() else 0  # ağır çekim: 2/4/8 kat
+    out_fps = None
+    if yavas > 1:
+        out_fps = tfps  # izlenen FPS aynı kalır, araya k kat kare girer
+        tfps = tfps * yavas
     mult = max(1.0, tfps / sfps)
     use_ai = o["model"] != "klasik"
     if use_ai and not ai_works(job):
@@ -936,10 +954,11 @@ def process(job, path, opts, resume=None):
         ensure_face(job, 0.06, 0.09, o.get("yuz_model") or "gfpgan")
     folder = Path(load_settings().get("cikti_klasoru") or (Path.home() / "Videos"))
     folder.mkdir(parents=True, exist_ok=True)
-    out = folder / f"{safe_name(path.stem, 60)}_{size_tag(W, H)}.mp4"
+    tag = size_tag(W, H) + (f"_agir_cekim_{yavas}x" if yavas > 1 else "")
+    out = folder / f"{safe_name(path.stem, 60)}_{tag}.mp4"
     i = 2
     while out.exists():
-        out = folder / f"{safe_name(path.stem, 60)}_{size_tag(W, H)}_{i}.mp4"
+        out = folder / f"{safe_name(path.stem, 60)}_{tag}_{i}.mp4"
         i += 1
     if not resume:
         shutil.rmtree(work, ignore_errors=True)
@@ -964,7 +983,10 @@ def process(job, path, opts, resume=None):
 
     enc = encoder_args(o) + ["-color_range", "tv"]
     af = audio_filters(o)
-    aud = (["-c:a", "aac", "-b:a", f'{int(o.get("ses_kbps") or 192)}k'] + (["-af", af] if af else [])) if o.get("ses", True) else ["-an"]
+    if yavas > 1 and o.get("yavas_ses") == "yavas":  # sesi de yavaşlat (kalınlaşır)
+        af = ",".join([x for x in [af] + ["atempo=0.5"] * {2: 1, 4: 2, 8: 3}.get(yavas, 1) if x])
+    keep_audio = o.get("ses", True) and not (yavas > 1 and o.get("yavas_ses") != "yavas")
+    aud = (["-c:a", "aac", "-b:a", f'{int(o.get("ses_kbps") or 192)}k'] + (["-af", af] if af else [])) if keep_audio else ["-an"]
     MW, MH = target_size(info["width"], info["height"], o["hedef"], o)
     o["_k"] = max(MW / max(1, info["width"]), MH / max(1, info["height"]))  # ara adımlar videonun kendi şeklinde
     # kalan süre: duraklatmalar hariç, bu oturumda işlenen kısma göre hesaplanır
@@ -1005,13 +1027,15 @@ def process(job, path, opts, resume=None):
             vf = pre_filters(o) + post_filters(o, W, H)
             if mult > 1.01:
                 vf.append(f"minterpolate=fps={tfps:g}:mi_mode=mci:mc_mode=aobmc:vsbmc=1")
+                if out_fps:
+                    vf += [f"setpts={yavas}*PTS", f"fps={out_fps:g}"]
             elif abs(tfps - sfps) > 0.01:  # FPS düşürme (ör. 30 -> 24)
                 vf.append(f"fps={tfps:g}")
             from core import run_ffmpeg_progress
             cmd = [FFMPEG, "-y", "-ss", f"{t0:.3f}", "-t", f"{dur:.3f}", "-i", str(path), "-map", "0:v:0", "-map", "0:a:0?",
                    "-vf", _vf(vf), *enc, *aud, "-movflags", "+faststart", str(out)]
             job.extra["parca"] = "Klasik mod (tek geçiş)"
-            code, err = run_ffmpeg_progress(cmd, dur, lambda p: job.set(0.09 + 0.89 * p, "Kalite artırılıyor (klasik)"),
+            code, err = run_ffmpeg_progress(cmd, dur * (yavas if out_fps else 1), lambda p: job.set(0.09 + 0.89 * p, "Kalite artırılıyor (klasik)"),
                                             lambda: job.cancelled or core.SHUTTING_DOWN, job=job)
             _check(job)
             if code != 0:
@@ -1082,7 +1106,7 @@ def process(job, path, opts, resume=None):
                 hh = MH if use_ai else info["height"]
                 cur = _rife_chunk(job, rife_tools, cur, work, X, QV, a, n, n + ov, mult, hh, span(.7, .9),
                                   f"Ara kareler üretiliyor ({tfps:g} FPS)...")
-                rate = tfps
+                rate = out_fps or tfps
             job.set(lo + (hi - lo) * .92, "Video yazılıyor...")
             _ff([FFMPEG, "-y", "-framerate", f"{rate:.4f}", "-i", str(cur / f"%08d.{X}"), "-vf", _vf(post_filters(o, W, H) + ["scale=out_range=tv", "format=" + ("yuv420p10le" if "yuv420p10le" in enc else "yuv420p")]),
                  *([] if use_rife else ["-r", f"{tfps:g}"]), *enc, str(seg)], job)

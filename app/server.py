@@ -1078,6 +1078,47 @@ def api_kalite_start():
     return jsonify(job=j.id)
 
 
+# ---------------------------------------------------------------- Araçlar
+@app.post("/api/arac/konusma")
+def api_arac_konusma():
+    import araclar
+    d = request.get_json(force=True) or {}
+    path = d.get("path") or ""
+    if not Path(path).exists():
+        return jsonify(error="Dosya bulunamadı"), 400
+    j = JOBS.start("arac", "Konuşmayı temizle: " + Path(path).stem[:40], araclar.job_konusma, path, {"guc": d.get("guc") or "tam"})
+    return jsonify(job=j.id)
+
+
+@app.post("/api/arac/agir")
+def api_arac_agir():
+    d = request.get_json(force=True) or {}
+    path = d.get("path") or ""
+    if not Path(path).exists():
+        return jsonify(error="Video bulunamadı"), 400
+    kat = int(d.get("kat") or 4)
+    if kat not in (2, 4, 8):
+        kat = 4
+    # sadece ağır çekim: büyütme ve görüntü ayarları kapalı (Kalite ayarları karışmasın)
+    opts = {**enhance.DEFAULT, "model": "klasik", "hedef": "kaynak", "keskin": 0, "gurultu": 0, "blok": False, "detay": 0, "yumusat": 0,
+            "titreme": 0, "fps": "kaynak", "fps_ai": True, "yavas": kat, "yavas_ses": "yavas" if d.get("ses") == "yavas" else "yok",
+            "bas": float(d.get("bas") or 0), "bit": float(d.get("bit") or 0), "kalite": "yuksek"}
+    j = JOBS.start("arac", f"Ağır çekim {kat}x: " + Path(path).stem[:40], enhance.process, path, opts, heavy=True)
+    return jsonify(job=j.id)
+
+
+@app.post("/api/arac/toplu")
+def api_arac_toplu():
+    import araclar
+    d = request.get_json(force=True) or {}
+    paths = [p for p in (d.get("paths") or []) if p and Path(p).exists()][:200]
+    if not paths:
+        return jsonify(error="Dosya bulunamadı"), 400
+    opts = d.get("opts") or (load_settings().get("kalite_son") or {}).get("opts") or {}
+    j = JOBS.start("arac", f"Toplu kalite: {len(paths)} dosya", araclar.job_toplu, paths, opts, heavy=True)
+    return jsonify(job=j.id)
+
+
 def _kalite_running():
     return {j.extra.get("resume") for j in JOBS.jobs.values() if j.kind == "kalite" and j.status in ("calisiyor", "bekliyor")}
 

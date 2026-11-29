@@ -1,7 +1,7 @@
 # B.E.K: Uygulamanın her şeyi
 
 **B.E.K** = **B**ul · **E**ditle · **K**aliteyi artır (eski adı: Kesit Stüdyosu)
-Sürüm: **1.13.22** · Tarih: 28.11.2026 · Sahibi: Yusuf Akcan (Animeci)
+Sürüm: **1.14.0** · Tarih: 28.11.2026 · Sahibi: Yusuf Akcan (Animeci)
 
 ---
 
@@ -179,6 +179,7 @@ app/
 
 ## 9. Sürüm geçmişi (özet)
 - **1.12.x:** Görev çubuğu simgesi (AppUserModelID); B.E.K adı ve "bek" logosu, BEK_Kurulum.exe; serbest büyütme (1x–4x/Özel); süper örnekleme; 4 modele inen sade model kartları; hazır ayarlar kaldırıldı; bölüm bölüm sıfırlama; canlı sıcaklık; işler sol menüde halka; FPS düşürme ve dosya adı düzeltmeleri; masaüstü simgesi yenileme
+- **1.14.0:** Araçlar sayfası (ui/araclar.js, app/araclar.py): Konuşmayı Temizle (deep-filter 0.5.6 tek exe, TOOLS raw; 48k wav, 5 dk parçalar, --compensate-delay --atten-lim-db 12/24/100, tamda --pf), Ağır Çekim (/api/arac/agir → enhance.process yavas=k, out_fps=kaynak, atempo zinciri), Toplu (/api/arac/toplu, _Alt alt-iş ilerleme dilimi; opts Kalite'deki son ayar). İş türü "arac"
 - **1.13.22:** ayar kalite_son {path, opts}: Q.remember (600 ms), Q.restore (sayfaya ilk gelişte, dosya yoksa sessiz)
 - **1.13.21:** Hazır renk (RENK, RK_KEYS: parlak/kontrast/doygun/sicaklik/gamma/golge/parlak_alan), aç/kapa, Q.rkBefore geri yükler
 - **1.13.20:** Kalite grupları varsayılan kapalı; sayfaya her gelişte Q.open={} (KS.go)
@@ -207,7 +208,7 @@ app/
 
 ```
 B.E.K projesine devam ediyoruz. Bana "çarım 👑" diye hitap et, Türkçe ve kısa konuş.
-Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.13.22.
+Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.14.0.
 Güncelleme: app/version.json sürüm+not → bash kur/derle.sh → commit → git push origin HEAD:kesit-studyosu (programlar kendisi günceller).
 Bilgisayarımdaki klasöre (C:\Users\yusuf\Desktop\KesitStudyosu) dosya yazma; sadece okuyabilirsin.
 Dosya yapısı ve özellikler için depodaki B.E.K_HER_SEY.md'yi oku.
