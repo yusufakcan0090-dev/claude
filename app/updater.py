@@ -85,6 +85,30 @@ def check(force=False):
     return res
 
 
+# programdan kaldırılan bölümlerin eski dosyaları (güncelleme yeni dosya yazar ama eskileri silmez).
+# Sadece bu sabit liste silinir; kullanıcının videolarına, ayarlarına, veri klasörüne dokunulmaz.
+ESKI_DOSYALAR = [
+    "ui/finder.js", "ui/fx.js", "ui/editor.js", "ui/araclar.js", "ui/vbg.js", "ui/kapak.js", "ui/kanal.js",
+    "araclar.py", "analyzer.py", "exporter.py", "kick.py", "model.py", "anim.py", "fxlib.py", "face_find.py",
+    "kanal.py", "vbg.py", "vmatte_worker.py", "imgtools.py", "img_worker.py",
+]
+
+
+def cleanup_old():
+    """Açılışta bir kere: eski bölümlerin artık kullanılmayan dosyalarını siler."""
+    app_dir = Path(__file__).resolve().parent
+    for rel in ESKI_DOSYALAR:
+        f = app_dir / rel
+        try:
+            if f.is_file():
+                f.unlink()
+            if f.suffix == ".py":  # derlenmiş kopyaları
+                for c in (app_dir / "__pycache__").glob(f.stem + ".*.pyc"):
+                    c.unlink()
+        except Exception:
+            pass
+
+
 def apply(job):
     job.set(0.02, "Güncelleme indiriliyor...")
     req = urllib.request.Request(ZIP, headers=UA)

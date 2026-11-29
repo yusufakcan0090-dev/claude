@@ -1164,8 +1164,6 @@ body.on-kalite .jobs-dock.only-kq{display:none}
 /* ===== Kalite: görsel araçları ===== */
 .kq-tools{display:flex;flex-wrap:wrap;gap:6px}
 .kq-tools .btn{flex:1 1 auto}
-.kq-brush{position:absolute;inset:0;display:grid;place-items:center;background:#111;z-index:3;cursor:crosshair}
-.kq-brush canvas{display:block;image-rendering:auto}
 
 .ai-nav{color:#b9a8ff}
 .ai-nav.on{color:#fff;background:linear-gradient(160deg,rgba(45,140,235,.35),rgba(123,92,255,.3))}

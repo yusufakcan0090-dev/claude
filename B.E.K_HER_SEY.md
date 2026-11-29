@@ -1,7 +1,7 @@
 # B.E.K: Uygulamanın her şeyi
 
 **B.E.K** = **B**ul · **E**ditle · **K**aliteyi artır (eski adı: Kesit Stüdyosu)
-Sürüm: **1.15.1** · Tarih: 28.11.2026 · Sahibi: Yusuf Akcan (Animeci)
+Sürüm: **1.15.2** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
 
 ---
 
@@ -16,7 +16,7 @@ Kick/YouTube yayınlarından ve videolardan kesit (klip) çıkaran, düzenleyen 
 | **Kalite** | Video ve fotoğrafı yapay zekâ ile büyütür, netleştirir, gürültü/blok temizler, yüz düzeltir, FPS artırır |
 | **Dönüştür** | Video, ses ve fotoğrafı başka biçimlere çevirir (MP4, MOV, WebM, GIF, MP3, WAV, JPG, PNG, WebP...) |
 | **Ayarlar** | Yapay zekâ anahtarı, çıktı klasörü, otomatik güncelleme, donanım koruması, programı paylaşma |
-| **Asistan** | Gemini ile sohbet: editörde yapılabilen her şeyi yapar (altyazı stili, yazılar, renk, efekt, zoom, geçiş, biçim, her ayar), otomatik edit, altyazı, dışa aktarma, kalite artırma, kapak/yüz/arka plan |
+| **Asistan** | Gemini ile sohbet: sayfa açar, kalite artırır, işleri ve son dosyaları gösterir |
 
 ---
 
@@ -48,7 +48,7 @@ Kick/YouTube yayınlarından ve videolardan kesit (klip) çıkaran, düzenleyen 
 - **Serbest ayar:** Anime motoru (Otomatik/HFA2k), Gerçek görüntü motoru (UltraSharp/Nomos8k/Siax/LSDIR+), CRF, kodlama hızı, 10-bit, ses kbps, yapay zekâ parça boyutu
 - **⭐ Benim ayarlarım:** ayarları isimle kaydet, tek tıkla uygula. Hazır ayarlar kaldırıldı
 - Her bölümde **↺ Sıfırla**
-- Önce/sonra önizleme, yakınlaştırma (yumuşak; "▦ Piksel" ile piksel görünümü), fotoğrafta fırça ile nesne silme
+- Önce/sonra önizleme, yakınlaştırma (yumuşak; "▦ Piksel" ile piksel görünümü)
 - Parça parça işleme: duraklat, iptal; program kapanınca kaldığı yerden devam (durum.json)
 - Dosya adı gerçek boyutu gösterir: `video_2K.mp4`, `foto_4K.jpg`
 
@@ -107,22 +107,11 @@ app/
   core.py          ayarlar, iş sistemi (Job: duraklat/iptal/ilerleme/ETA), ffmpeg yardımcıları
   updater.py       otomatik güncelleme
   model.py         proje modeli (çok klip zaman çizelgesi)
-  anim.py          keyframe/dönüştürme
-  fxlib.py         efekt ve geçişler
-  exporter.py      dışa aktarma
-  analyzer.py      heyecanlı an bulma
-  transcribe.py    Türkçe altyazı (faster-whisper)
-  kick.py          Kick/YouTube listeleme, indirme (yt-dlp)
+  transcribe.py    sadece ekran kartı (CUDA) algılama
   enhance.py       Kalite Artır motoru
   face_worker.py   yüz düzeltme işçisi (GFPGAN/CodeFormer)
-  face_find.py     yüz bulma (YuNet)
   guard.py         donanım koruması
   convert.py       Dönüştür
-  imgtools.py      fotoğraf arka plan/nesne silme, kapak kişi kesme
-  img_worker.py    IS-Net / LaMa işçisi
-  vbg.py           Video Arka Plan Sil
-  vmatte_worker.py RVM / IS-Net video işçisi
-  kanal.py         Kanal Analizi
   ai.py            Gemini bağlantısı (akış, model yarışı)
   assistant.py     Asistan ve araçları
   version.json     sürüm ve yenilikler
@@ -147,19 +136,16 @@ app/
 
 **Güncelleme:** GET /api/update/check · POST /api/update/apply
 
-**Bul:** POST /api/kick/list · POST /api/kick/clip · POST /api/analyze · GET/DELETE /api/analysis/<aid> · POST /api/moments · POST /api/local/project
 
-**Proje/Editör:** POST /api/project/new · GET/POST/DELETE /api/project/<pid> · POST …/overlay · …/transcribe · …/rechunk · …/lut · GET …/lutdata · GET …/wave/<cid> · POST …/export · POST …/yuzbul · POST …/paylasim · GET …/frames · GET /media/kapak/<pid>/<name>
 
 **Kalite:** POST /api/kalite/preview · GET /media/kalite/<key>/<name> · POST /api/kalite/start · GET /api/kalite/yarim · POST /api/kalite/devam · POST /api/kalite/sil · GET /api/kalite/info · GET /media/kalite_src · GET /api/koruma
 
-**Yapay zekâ:** POST /api/ai/test · GET/POST /api/ai/chat · POST /api/ai/stream · POST /api/ai/reset · POST /api/ai/meta/<pid> · POST /api/autoedit
+**Yapay zekâ:** POST /api/ai/test · GET/POST /api/ai/chat · POST /api/ai/stream · POST /api/ai/reset
 
-**Görsel/Araçlar:** POST /api/gorsel/arkaplan · POST /api/gorsel/nesne · POST /api/vbg/preview · GET /media/vbg/<name> · POST /api/vbg/start · POST /api/kapak/kare · POST /api/kapak/kareler · POST /api/kapak/kes · POST /api/kapak/yazi · POST /api/kanal/start · GET /api/kanal/sonuc · POST /api/kanal/ai
 
 **Dönüştür:** POST /api/donustur/pick · POST /api/donustur/info · POST /api/donustur
 
-**Dosya/Sistem:** POST /api/snapshot · POST /api/open_url · POST /api/share/open · POST /api/reveal · POST /api/play · POST /api/pick_any · POST /api/pick_folder · POST /api/describe · POST /api/upload · GET /media/video
+**Dosya/Sistem:** POST /api/open_url · POST /api/reveal · POST /api/play · POST /api/pick_any · POST /api/pick_folder · POST /api/describe · POST /api/upload
 
 ---
 
@@ -179,6 +165,7 @@ app/
 
 ## 9. Sürüm geçmişi (özet)
 - **1.12.x:** Görev çubuğu simgesi (AppUserModelID); B.E.K adı ve "bek" logosu, BEK_Kurulum.exe; serbest büyütme (1x–4x/Özel); süper örnekleme; 4 modele inen sade model kartları; hazır ayarlar kaldırıldı; bölüm bölüm sıfırlama; canlı sıcaklık; işler sol menüde halka; FPS düşürme ve dosya adı düzeltmeleri; masaüstü simgesi yenileme
+- **1.15.2:** Kalite'deki Görsel araçları (arka plan/nesne silme) kaldırıldı; Klip Bulucu/Editör/Araçlar arka uç kodu silindi (44 rota, 11 modül + imgtools/img_worker). updater.ESKI_DOSYALAR + cleanup_old(): açılışta sabit listedeki eski app dosyalarını siler (veri/kullanıcı dosyasına dokunmaz). /api/state projects/analyses artık boş liste. requirements.txt bilerek değiştirilmedi (pip tetiklememek için)
 - **1.15.1:** version.json: "notes" = sadece son sürümün notları, "gecmis" = [{v, notlar}] (son ~40). updater.check kullanıcının sürümünden yenileri toplar (surumler); pencere sürüm başlıklarıyla gösterir. YENİ SÜRÜMDE: notes'u değiştir + gecmis başına ekle, eskileri notes'a EKLEME
 - **1.15.0:** Klip Bulucu, Editör, Araçlar kaldırıldı (finder.js, fx.js, editor.js, araclar.js, araclar.py silindi; index.html sayfaları/menü). Açılış Kalite. Asistan araçları: sayfa_ac, kalite_artir, arka_plan_sil, isler, son_dosyalar. Arka uç modülleri (kick, exporter, model, analyzer, transcribe) dosyada duruyor ama arayüzden erişilmiyor
 - **1.14.1:** Q.load yavas/yavas_ses siler; unfinished adında ağır çekim etiketi
@@ -211,7 +198,7 @@ app/
 
 ```
 B.E.K projesine devam ediyoruz. Bana "çarım 👑" diye hitap et, Türkçe ve kısa konuş.
-Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.15.1.
+Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.15.2.
 Güncelleme: app/version.json sürüm+not → bash kur/derle.sh → commit → git push origin HEAD:kesit-studyosu (programlar kendisi günceller).
 Bilgisayarımdaki klasöre (C:\Users\yusuf\Desktop\KesitStudyosu) dosya yazma; sadece okuyabilirsin.
 Dosya yapısı ve özellikler için depodaki B.E.K_HER_SEY.md'yi oku.

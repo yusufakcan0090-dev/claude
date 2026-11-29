@@ -10,7 +10,7 @@
     ['klasik', '🔧', 'Yapay zekâsız', 'Sadece büyütür, detay eklemez. Ekran kartı gerekmez.', '', 'Çok hızlı']];
   const MODEL_ESKI = { gercek: 'ultra', dogal: 'ultra', hifi: 'ultra', anime: 'anime_pro' };  // eski kayıtlı ayarlar
   const modelCards = cur => `<div class="kq-seg kq-models2" data-k="model">${MODELS.map(([v, ic, n, d, tag, sp]) => `<button data-v="${v}" class="${cur === v ? 'on' : ''}"><span class="km-ic">${ic}</span><span class="km-t"><b>${n}</b>${tag ? `<em>${tag}</em>` : ''}</span><small>${d}</small><i>${sp}</i></button>`).join('')}</div>`;
-  const ICON = { boyut: '📐', gorsel: '🖼️', ai: '🧠', yuz: '🙂', net: '🔍', renk: '🎨', fps: '🎞️', cikti: '💾', uzman: '⚙️', koruma: '🛡️' };
+  const ICON = { boyut: '📐', ai: '🧠', yuz: '🙂', net: '🔍', renk: '🎨', fps: '🎞️', cikti: '💾', uzman: '⚙️', koruma: '🛡️' };
   /* tek tıkla en iyi sonuç */
   const PRESETS = {
     anime: ['🎌 Anime', 'Anime / çizgi film için en iyi', { model: 'anime_pro', supersample: true, keskin: 35, detay: 0, gurultu: 35, yumusat: 25, blok: true, bant: true, yuz: false, doygun: 8, kontrast: 4, oto_renk: false, ai_guc: 100, gren: 0, titreme: 0, kayipsiz: false, kalite: 'yuksek' }],
@@ -27,7 +27,6 @@
   Q.load = async (path, opts, quiet) => {
     try {
       const r = await KS.api('/api/kalite/info?path=' + encodeURIComponent(path));
-      if (Q.brush) { Q.brush = null; mask = null; bBox.hidden = true; }
       Q.src = r; Q.opts = Object.assign({}, DEF, r.opts, opts || {}, opts ? {} : { bas: 0, bit: 0 }); delete Q.opts.yavas; delete Q.opts.yavas_ses;  // ağır çekim ayarı Kalite'ye taşınmasın
       $('#page-kalite').classList.toggle('kq-photo', !!r.image);
       $('#kqName').textContent = r.image ? `${r.name} · ${r.width}×${r.height} · Fotoğraf` : `${r.name} · ${r.width}×${r.height} · ${Math.round(r.fps)} FPS · ${fmt(r.duration)}`;
@@ -144,11 +143,6 @@
     const curP = Object.keys(PRESETS).find(k => Object.entries(PRESETS[k][2]).every(([a, b]) => o[a] === b));
     el.innerHTML = `<div class="kq-scroll">
       ${mine().length ? `<div class="kq-presets">${mineHtml()}</div>` : ''}
-      ${img ? grp('gorsel', 'Görsel araçları', Q.brush ? `<small class="kq-note">Silmek istediğin yeri <b>fareyle boya</b> (kırmızı). Sonra "Boyanan yeri sil"e bas.</small>
-          ${sl('fircaBoy', 'Fırça boyutu', 5, 200, Q.brush.size)}
-          <div class="kq-tools"><button class="btn primary sm" id="kqInp">🩹 Boyanan yeri sil</button><button class="btn ghost sm" id="kqBClr">Temizle</button><button class="btn ghost sm" id="kqBOff">Vazgeç</button></div>`
-        : `<div class="kq-tools"><button class="btn ghost sm" id="kqBg">✂️ Arka planı sil</button><button class="btn ghost sm" id="kqBOn">🩹 Nesne sil (fırça)</button></div>
-          <small class="kq-note">Bilgisayarında, ücretsiz yapay zekâ ile çalışır. İlk kullanımda model iner (~170-200 MB). Sonuç ayrı bir dosya olarak kaydedilir.</small>`) : ''}
       ${grp('boyut', 'Büyütme', boyutHtml(o, img))}
       ${grp('ai', 'Yapay zekâ modeli ve biçim', `<div class="kq-h">Yapay zekâ modeli</div>${modelCards(o.model)}
         ${o.model !== 'klasik' ? sl('ai_guc', 'Yapay zekâ gücü (azaltınca daha doğal)', 0, 100, o.ai_guc) : ''}
@@ -224,12 +218,6 @@
       const sc = $('.kq-scroll').scrollTop; Q.renderSide(); $('.kq-scroll').scrollTop = sc; if (id !== 'koruma' && id !== 'uzman') Q.previewSoon();
     });
     $('#kqGo').onclick = Q.start; Q.status();
-    if ($('#kqBg')) $('#kqBg').onclick = async () => { try { const r = await KS.api('/api/gorsel/arkaplan', { path: Q.src.path }); KS.trackJob(r.job); } catch (e) { KS.toast(KS.esc(e.message), 'err'); } };
-    if ($('#kqBOn')) $('#kqBOn').onclick = () => Q.brushOn();
-    if ($('#kqBOff')) $('#kqBOff').onclick = () => Q.brushOff();
-    if ($('#kqBClr')) $('#kqBClr').onclick = () => Q.brushClear();
-    if ($('#kqInp')) $('#kqInp').onclick = () => Q.inpaint();
-    const fb = $('[data-r="fircaBoy"]'); if (fb) fb.oninput = () => { Q.brush.size = +fb.value; $('#kqv_fircaBoy').textContent = fb.value; KS.paintRange(fb); };
     $('#kqReset').onclick = () => { Q.opts = Object.assign({}, DEF); Q.renderSide(); Q.previewSoon(); };
   };
   Q.ratio = () => { const w = Q.src.width, h = Q.src.height, r = w / h; const known = [[9 / 16, '9:16 dikey'], [3 / 4, '3:4'], [4 / 5, '4:5'], [1, '1:1 kare'], [16 / 9, '16:9 yatay'], [4 / 3, '4:3']]; const k = known.reduce((b, x) => Math.abs(x[0] - r) < Math.abs(b[0] - r) ? x : b); return Math.abs(k[0] - r) < .03 ? k[1] : r.toFixed(2); };
@@ -307,60 +295,6 @@
     if (onHandle || Q.zoom === 1) mv(e);
   });
 
-  /* --- nesne silme fırçası (fotoğraf) --- */
-  const bBox = $('#kqBrush'), bCv = $('#kqBCanvas');
-  let mask = null, bImgEl = null;
-  Q.brushOn = () => {
-    if (!Q.src || !Q.src.image) return;
-    Q.open.gorsel = true;
-    Q.brush = { size: (Q.brush && Q.brush.size) || 40 };
-    mask = document.createElement('canvas'); mask.width = Q.src.width; mask.height = Q.src.height;
-    const mc = mask.getContext('2d'); mc.fillStyle = '#000'; mc.fillRect(0, 0, mask.width, mask.height);
-    bImgEl = new Image(); bImgEl.onload = () => Q.brushDraw(); bImgEl.src = '/media/kalite_src?path=' + encodeURIComponent(Q.src.path);
-    bCv.width = Q.src.width; bCv.height = Q.src.height;
-    bBox.hidden = false; stage.hidden = true; handle.hidden = true; $('#kqTagL').hidden = $('#kqTagR').hidden = true;
-    Q.brushFit(); Q.renderSide();
-  };
-  Q.brushOff = () => { Q.brush = null; mask = null; bBox.hidden = true; stage.hidden = false; handle.hidden = false; $('#kqTagL').hidden = $('#kqTagR').hidden = false; Q.renderSide(); };
-  Q.brushClear = () => { if (!mask) return; const mc = mask.getContext('2d'); mc.fillStyle = '#000'; mc.fillRect(0, 0, mask.width, mask.height); Q.brushDraw(); };
-  Q.brushFit = () => {
-    if (!Q.brush) return;
-    const vw = view.clientWidth, vh = view.clientHeight, s = Math.min(vw / bCv.width, vh / bCv.height);
-    Object.assign(bCv.style, { width: bCv.width * s + 'px', height: bCv.height * s + 'px' });
-  };
-  new ResizeObserver(() => Q.brushFit()).observe(view);
-  Q.brushDraw = () => {
-    const c = bCv.getContext('2d');
-    c.clearRect(0, 0, bCv.width, bCv.height);
-    if (bImgEl && bImgEl.complete) c.drawImage(bImgEl, 0, 0, bCv.width, bCv.height);
-    if (!mask) return;
-    // maske: kırmızı yarı saydam
-    const t = document.createElement('canvas'); t.width = mask.width; t.height = mask.height; const tc = t.getContext('2d');
-    tc.drawImage(mask, 0, 0); tc.globalCompositeOperation = 'source-in';
-    const d = tc.getImageData(0, 0, t.width, t.height), px = d.data;
-    for (let i = 0; i < px.length; i += 4) { const v = px[i]; px[i] = 255; px[i + 1] = 40; px[i + 2] = 40; px[i + 3] = v * .55; }
-    tc.putImageData(d, 0, 0); c.drawImage(t, 0, 0);
-  };
-  let painting = false, last = null;
-  const toImg = e => { const r = bCv.getBoundingClientRect(); return { x: (e.clientX - r.left) * bCv.width / r.width, y: (e.clientY - r.top) * bCv.height / r.height, k: bCv.width / r.width }; };
-  const stroke = (a, b) => {
-    const mc = mask.getContext('2d'); mc.strokeStyle = '#fff'; mc.fillStyle = '#fff'; mc.lineCap = 'round'; mc.lineJoin = 'round';
-    mc.lineWidth = Q.brush.size * b.k; mc.beginPath(); mc.moveTo(a.x, a.y); mc.lineTo(b.x, b.y); mc.stroke();
-    mc.beginPath(); mc.arc(b.x, b.y, Q.brush.size * b.k / 2, 0, Math.PI * 2); mc.fill();
-  };
-  let rafB = 0; const redraw = () => { if (!rafB) rafB = requestAnimationFrame(() => { rafB = 0; Q.brushDraw(); }); };
-  bCv.addEventListener('mousedown', e => { if (!Q.brush || e.button !== 0) return; e.preventDefault(); e.stopPropagation(); painting = true; last = toImg(e); stroke(last, last); redraw(); });
-  addEventListener('mousemove', e => { if (!painting) return; const p = toImg(e); stroke(last, p); last = p; redraw(); });
-  addEventListener('mouseup', () => { painting = false; });
-  bBox.addEventListener('wheel', e => e.stopPropagation(), { passive: true });
-  Q.inpaint = async () => {
-    if (!mask) return;
-    try {
-      const r = await KS.api('/api/gorsel/nesne', { path: Q.src.path, mask: mask.toDataURL('image/png') });
-      KS.trackJob(r.job); Q.brushOff();
-    } catch (e) { KS.toast(KS.esc(e.message), 'err'); }
-  };
-
   /* --- tüm videoyu işle --- */
   Q.start = async () => {
     if (!Q.src) return KS.toast('Önce bir video ya da fotoğraf seç', 'err');
@@ -379,7 +313,7 @@
     return h ? `${h} sa ${m} dk` : `${m} dk ${String(sec).padStart(2, '0')} sn`;
   };
   const clock = s => { const d = new Date(Date.now() + s * 1000); return d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }); };
-  Q.job = () => (KS.state.jobs || []).find(x => (x.kind === 'kalite' || x.kind === 'gorsel') && (x.status === 'calisiyor' || x.status === 'bekliyor'));
+  Q.job = () => (KS.state.jobs || []).find(x => x.kind === 'kalite' && (x.status === 'calisiyor' || x.status === 'bekliyor'));
   Q.yarim = [];
   Q.loadYarim = async () => { try { Q.yarim = await KS.api('/api/kalite/yarim'); } catch (e) { Q.yarim = []; } Q.status(); };
   Q.status = () => {
@@ -434,7 +368,7 @@
     }
     const ex = j.extra || {}, p = Math.round((j.progress || 0) * 1000) / 10, wait = j.status === 'bekliyor';
     box.classList.toggle('paused', !!j.paused);
-    $('#kqRunT').textContent = j.guard ? '🛡️ Donanım koruması' : j.paused ? '⏸ Duraklatıldı' : wait ? 'Sırada bekliyor' : /^Fotoğraf: /.test(j.title) ? 'Fotoğraf iyileştiriliyor' : j.kind === 'gorsel' ? j.title.split(':')[0] : 'Kalite artırılıyor';
+    $('#kqRunT').textContent = j.guard ? '🛡️ Donanım koruması' : j.paused ? '⏸ Duraklatıldı' : wait ? 'Sırada bekliyor' : /^Fotoğraf: /.test(j.title) ? 'Fotoğraf iyileştiriliyor' : 'Kalite artırılıyor';
     $('#kqRunN').textContent = j.title.replace(/^[^:]+: /, '');
     $('#kqRunP').textContent = `%${p.toFixed(p < 10 ? 1 : 0)}`;
     $('#kqProg').style.width = p + '%';

@@ -121,14 +121,5 @@
     } catch (e) { }
   };
 
-  /* ================================================================ iş bitince */
-  KS.hooks.jobDone.push(j => {
-    const r = j.result || {};
-    if (j.status !== 'bitti') return;
-    if (j.kind === 'gorsel' && r.path) {
-      if (KS.page === 'kalite' && KS.kalite) { KS.kalite.load(r.path); KS.toast('✓ ' + KS.esc(r.name), 'ok', [{ label: 'Klasörde göster', fn: () => KS.api('/api/reveal', { path: r.path }) }]); }
-      else KS.toast('✓ Görsel hazır: ' + KS.esc(r.name), 'ok', [{ label: 'Klasörde göster', primary: true, fn: () => KS.api('/api/reveal', { path: r.path }) }]);
-    }
-  });
 
 })();

@@ -1,288 +1,296 @@
 {
- "version": "1.15.1",
- "date": "2026-11-28",
- "notes": [
-  "Güncelleme penceresinde artık sadece yeni gelen değişiklikler görünüyor (eski notlar tekrar çıkmıyor)"
- ],
- "gecmis": [
-  {
-   "v": "1.15.1",
-   "notlar": [
-    "Güncelleme penceresinde artık sadece yeni gelen değişiklikler görünüyor (eski notlar tekrar çıkmıyor)"
-   ]
-  },
-  {
-   "v": "1.15.0",
-   "notlar": [
-    "B.E.K artık sadece kalite odaklı: Klip Bulucu, Editör ve Araçlar kaldırıldı",
-    "Program Kalite Artır sayfasıyla açılıyor; menüde Kalite, Dönüştür, Ayarlar ve Asistan var",
-    "Sürükle-bırak: video/fotoğraf → Kalite, ses → Dönüştür. Kısayollar: Alt+1 Kalite, Alt+2 Dönüştür, Alt+3 Ayarlar",
-    "Asistan sadece kalite ve dönüştürme işlerini yapıyor; iş bitince \"Oynat\" düğmesi"
-   ]
-  },
-  {
-   "v": "1.14.1",
-   "notlar": [
-    "Ağır çekim yarım kalırsa listede \"(ağır çekim)\" diye görünüyor; devam edince Kalite ayarlarına ağır çekim karışmıyor"
-   ]
-  },
-  {
-   "v": "1.14.0",
-   "notlar": [
-    "Yeni: Araçlar bölümü geri geldi",
-    "Konuşmayı Temizle: yapay zekâ (DeepFilterNet3) konuşmayı ayırır; uğultu, fan, rüzgâr, klavye, kalabalık sesi gider. Hafif / Orta / Tam. Ekran kartı gerekmez",
-    "Ağır Çekim: 2x / 4x / 8x, yapay zekâ ara karelerle akıcı; ses kapalı ya da yavaşlatılmış",
-    "Toplu Kalite Artırma: birden fazla video ve fotoğrafı Kalite ayarlarınla sırayla işler; biri hata verirse diğerlerine devam eder"
-   ]
-  },
-  {
-   "v": "1.13.22",
-   "notlar": [
-    "Kalite: program kapanıp açılınca son açtığın video/fotoğraf ve ayarları geri geliyor"
-   ]
-  },
-  {
-   "v": "1.13.21",
-   "notlar": [
-    "Kalite → Renk ve görüntü: Hazır renkler (Canlı anime, Doğal, Sinematik, Sıcak, Soğuk, Soluk film, Siyah-beyaz). Sadece rengi değiştirir; seçmek zorunlu değil, tekrar basınca kalkar ve eski ayarlar geri gelir"
-   ]
-  },
-  {
-   "v": "1.13.20",
-   "notlar": [
-    "Kalite sayfasına gelince bütün ayar grupları kapalı açılıyor (düzenli liste)"
-   ]
-  },
-  {
-   "v": "1.13.19",
-   "notlar": [
-    "Kalite: \"Kaliteyi Artır\" düğmesi önizlemenin altına taşındı (tahmini süre ve Varsayılana döndür ile yan yana)"
-   ]
-  },
-  {
-   "v": "1.13.18",
-   "notlar": [
-    "İndirme: yedek indirme yolu da artık duraklatılabiliyor"
-   ]
-  },
-  {
-   "v": "1.13.17",
-   "notlar": [
-    "Editör: dikey 4K (2160×3840) dışa aktarma artık takılmadan oynuyor (bu boyutta otomatik H.265)",
-    "Altyazı düzeltmelerinde büyük harf Türkçe doğru (i → İ)",
-    "Klip Bulucu arama kutusu İ/ı harflerini doğru algılıyor"
-   ]
-  },
-  {
-   "v": "1.13.16",
-   "notlar": [
-    "FPS artırma yeniden düzenlendi: her sahne türü (normal, 2'şer/3'er çizim) kendi doğru ayarıyla işleniyor; çift kare ve donma yok, gereksiz iş yapılmadığı için daha hızlı ve diski daha az dolduruyor",
-    "Yarım kalan eski işlere devam edilirse hatalı parçalar kendiliğinden yeniden yapılır",
-    "Bulunan Anlar önizlemesi: video dosyası değişirse önizleme kopyası yenilenir"
-   ]
-  },
-  {
-   "v": "1.13.15",
-   "notlar": [
-    "FPS artırma: yavaş zoom / yavaş kayma olan sahnelerde görüntünün saniyelerce donması düzeldi"
-   ]
-  },
-  {
-   "v": "1.13.14",
-   "notlar": [
-    "Büyük videolar (2304 pikselden yüksek, ör. 2160×2600) artık oynatıcıda takılmıyor: bu boyutlarda otomatik H.265 kaydediliyor",
-    "Kalite çıktısında renk aralığı düzeltildi (bazı oynatıcılarda soluk/yanlış renk çıkmaz)"
-   ]
-  },
-  {
-   "v": "1.13.13",
-   "notlar": [
-    "FPS artırma: tekrar eden kare içeren videolarda (ör. 24→30 çevrilmiş anime) bazı karelerin iki kez çıkıp hareketi takılttığı hata düzeldi"
-   ]
-  },
-  {
-   "v": "1.13.12",
-   "notlar": [
-    "Kalite: işlem durumu (yüzde, kalan süre, duraklat/iptal) önizlemenin altında yatay; ayarlar paneli daha geniş",
-    "Kalite: işlem durumu (yüzde, kalan süre, duraklat/iptal) önizlemenin altında yatay; ayarlar paneline daha çok yer kaldı"
-   ]
-  },
-  {
-   "v": "1.13.11",
-   "notlar": [
-    "Kalite ayar düğmeleri yeni düzende: eşit satırlar, açıklamalar küçük ikinci satırda, yazılar kırılmıyor"
-   ]
-  },
-  {
-   "v": "1.13.10",
-   "notlar": [
-    "Kalan süre artık sürekli artmıyor: ilk parça bitince parça sürelerinden hesaplanıp düzgün geri sayıyor"
-   ]
-  },
-  {
-   "v": "1.13.9",
-   "notlar": [
-    "Donanım koruması: Ekran kartı kullanım sınırı (%50–100) ayarlanabiliyor"
-   ]
-  },
-  {
-   "v": "1.13.8",
-   "notlar": [
-    "Yarım kalan işe devam edince video ve ayarları Kalite sayfasında görünüyor (önizleme boş kalmıyor)"
-   ]
-  },
-  {
-   "v": "1.13.7",
-   "notlar": [
-    "FPS artırma iyileşti: yeni RIFE v4.25 modeli (daha net ara kareler)",
-    "Sahne geçişlerinde ve flaşlarda bulanık/hayalet kare çıkmıyor (kurgudaki bulanıklık efektleri etkilenmez)",
-    "Animede tekrar eden kareler algılanıyor: hareket takılmadan, eşit hızda akıyor",
-    "Parça geçişlerindeki küçük takılma giderildi; büyük videolarda (2K/4K) hızlı hareket daha doğru"
-   ]
-  },
-  {
-   "v": "1.13.6",
-   "notlar": [
-    "Bulunan Anlar düzeldi: sayfa kendini durmadan yeniliyordu (kartlar soluk/eksik görünüyordu, önizleme oynamıyordu)",
-    "Bulunan Anlar önizlemesi her videoda oynuyor (oynatılamayan biçimler otomatik dönüştürülür)",
-    "An kartlarında tuşlar düzgün sığıyor, grafikteki numaralar üst üste binmiyor"
-   ]
-  },
-  {
-   "v": "1.13.5",
-   "notlar": [
-    "Araçlar bölümü kaldırıldı (Video Arka Plan Sil, Kapak Stüdyosu, Kanal Analizi); menü sadeleşti"
-   ]
-  },
-  {
-   "v": "1.13.4",
-   "notlar": [
-    "Serbest ayar: Anime motoru (Otomatik / HFA2k) ve Gerçek görüntü motoru (UltraSharp / Nomos8k / Siax / LSDIR+) seçilebiliyor"
-   ]
-  },
-  {
-   "v": "1.13.3",
-   "notlar": [
-    "Anime modeli: çizgiler koyulaşıp belirginleşiyor, renkler canlanıp derinleşiyor, netlik güçlendi (süper örnekleme hep açık): fark gözle görülür",
-    "Yeni varsayılan ayarlar: süper örnekleme açık, keskinlik 65, detay 35, gürültü 25, kenar yumuşatma 25, titreme 30"
-   ]
-  },
-  {
-   "v": "1.13.2",
-   "notlar": [
-    "Dışa aktarma daha hızlı: video ekran kartında çözülüyor (olmazsa işlemciye geçer), bulanık arka plan ve parlama efekti çok daha hızlı; kalite ve FPS aynı"
-   ]
-  },
-  {
-   "v": "1.13.1",
-   "notlar": [
-    "Fotoğraflarda Anime modeli artık Waifu2x (CUnet) kullanıyor: çizgiler kalınlaşmaz, gri tonlar ve taramalar korunur",
-    "Fotoğraflarda renk çözünürlüğü korunuyor, gereksiz ön filtreler kaldırıldı; Waifu2x çalışmazsa kendiliğinden eski modele geçer"
-   ]
-  },
-  {
-   "v": "1.13.0",
-   "notlar": [
-    "Asistan artık editördeki her şeyi yapabiliyor: altyazı rengi/boyutu/yazı tipi/konumu, yazı ekle-değiştir-sil, renk filtresi, efektler, zoom, geçiş, biçim, ad ve diğer tüm ayarlar"
-   ]
-  },
-  {
-   "v": "1.12.11",
-   "notlar": [
-    "Görev çubuğuna sabitleyince Python simgesi yerine B.E.K logosu çıkar ve doğrudan program açılır"
-   ]
-  },
-  {
-   "v": "1.12.10",
-   "notlar": [
-    "Masaüstü simgesi yeni logoya geçiyor (Windows simge önbelleği yenilenir)"
-   ]
-  },
-  {
-   "v": "1.12.9",
-   "notlar": [
-    "Düzeltme: FPS düşürme (ör. 30 → 24) artık çalışıyor",
-    "Çıkan dosya adı gerçek boyutu gösteriyor (_2K, _4K, _FullHD)"
-   ]
-  },
-  {
-   "v": "1.12.8",
-   "notlar": [
-    "Yeni logo: beyaz zemin, mavi-mor 'bek' yazısı"
-   ]
-  },
-  {
-   "v": "1.12.7",
-   "notlar": [
-    "Kalite: her bölümde '↺ Sıfırla' tuşu (Netlik, Renk, Yüz, FPS, Çıktı, Serbest ayar, Koruma...)"
-   ]
-  },
-  {
-   "v": "1.12.6",
-   "notlar": [
-    "Köşedeki 'işlem sürüyor' kutusu kalktı; süren işler sol menüde küçük halka olarak görünüyor, tıklayınca liste açılır"
-   ]
-  },
-  {
-   "v": "1.12.5",
-   "notlar": [
-    "Kalite: sadece 1x / 2x / 3x / 4x / Özel büyütme (2K/4K/8K kaldırıldı, sonuç boyutu altında yazıyor)"
-   ]
-  },
-  {
-   "v": "1.12.4",
-   "notlar": [
-    "Kalite: hazır ayarlar kaldırıldı, her şeyi kendin seçiyorsun (kaydettiğin kendi ayarların duruyor)"
-   ]
-  },
-  {
-   "v": "1.12.3",
-   "notlar": [
-    "Kurulum dosyası artık BEK_Kurulum.exe (eski link de çalışıyor); Programı paylaş yeni linki kopyalar"
-   ]
-  },
-  {
-   "v": "1.12.2",
-   "notlar": [
-    "Yapay zekâ modelleri 4'e indi (Anime, Gerçek görüntü, Hızlı, Yapay zekâsız) ve yeni sade tasarım"
-   ]
-  },
-  {
-   "v": "1.12.1",
-   "notlar": [
-    "Logo mavi oldu",
-    "Hazır ayar seçmek zorunlu değil: seçili olana tekrar basınca kalkar, kendi ayarların geri gelir"
-   ]
-  },
-  {
-   "v": "1.12.0",
-   "notlar": [
-    "Yeni isim: B.E.K (Bul · Editle · Kaliteyi artır) ve yeni logo",
-    "Kalite: Büyütme (1x/2x/3x/4x) ve çözünürlük (HD, Full HD, 2K, 4K, 8K, Özel) artık senin seçimin; hazır ayarlar değiştirmez",
-    "Kalite: Süper örnekleme ile çizgiler pürüzsüz, basamaklı/kırık olmaz (Anime ve Üst Düzey ayarlarında açık)",
-    "Anime ayarı daha yumuşak ve düzgün çizgiler için yeniden ayarlandı",
-    "Önizleme yakınlaştırınca yumuşak gösterir; 'Piksel' tuşuyla piksel görünümü",
-    "Ekran kartı sıcaklığı canlı takip (2 saniyede bir), sol menüde de görünür",
-    "Araçlar sayfası sadeleşti"
-   ]
-  },
-  {
-   "v": "1.11.0",
-   "notlar": [
-    "Yeni: Araçlar sayfası",
-    "Video Arka Plan Sil: yeşil perde olmadan kişiyi ayır; arkasına renk, bulanık, resim, video koy ya da şeffaf yap",
-    "Kapak Stüdyosu: kişiyi otomatik kes, şablonlar, büyük yazı, emoji, ok; YouTube / Shorts / kare kapak kaydet",
-    "Kanal Analizi: en iyi gün ve saat, Shorts mı uzun mu, tutan videolar ve başlıklar, öneriler",
-    "Kalite: serbest ayar (özel çözünürlük, FPS, sıkıştırma, kodlama hızı, ses) ve kendi ayarlarını kaydet",
-    "Donanım koruması: ekran kartı ısınınca iş durur, soğuyunca devam eder; Sessiz / Dengeli / Tam güç"
-   ]
-  },
-  {
-   "v": "1.10.2",
-   "notlar": [
-    "Tek dosya kurulum: KesitStudyosu_Kurulum.exe — indir, çift tıkla, İleri'ye bas",
-    "Ayarlar → Programı paylaş: kurulum linkini tek tuşla kopyala"
-   ]
-  }
- ]
+  "version": "1.15.2",
+  "date": "2026-11-28",
+  "notes": [
+    "Fotoğraftaki Görsel araçları (arka plan / nesne silme) kaldırıldı",
+    "Kaldırılan bölümlerin eski dosyaları güncellemede otomatik temizleniyor; program daha hafif"
+  ],
+  "gecmis": [
+    {
+      "v": "1.15.2",
+      "notlar": [
+        "Fotoğraftaki Görsel araçları (arka plan / nesne silme) kaldırıldı",
+        "Kaldırılan bölümlerin eski dosyaları güncellemede otomatik temizleniyor; program daha hafif"
+      ]
+    },
+    {
+      "v": "1.15.1",
+      "notlar": [
+        "Güncelleme penceresinde artık sadece yeni gelen değişiklikler görünüyor (eski notlar tekrar çıkmıyor)"
+      ]
+    },
+    {
+      "v": "1.15.0",
+      "notlar": [
+        "B.E.K artık sadece kalite odaklı: Klip Bulucu, Editör ve Araçlar kaldırıldı",
+        "Program Kalite Artır sayfasıyla açılıyor; menüde Kalite, Dönüştür, Ayarlar ve Asistan var",
+        "Sürükle-bırak: video/fotoğraf → Kalite, ses → Dönüştür. Kısayollar: Alt+1 Kalite, Alt+2 Dönüştür, Alt+3 Ayarlar",
+        "Asistan sadece kalite ve dönüştürme işlerini yapıyor; iş bitince \"Oynat\" düğmesi"
+      ]
+    },
+    {
+      "v": "1.14.1",
+      "notlar": [
+        "Ağır çekim yarım kalırsa listede \"(ağır çekim)\" diye görünüyor; devam edince Kalite ayarlarına ağır çekim karışmıyor"
+      ]
+    },
+    {
+      "v": "1.14.0",
+      "notlar": [
+        "Yeni: Araçlar bölümü geri geldi",
+        "Konuşmayı Temizle: yapay zekâ (DeepFilterNet3) konuşmayı ayırır; uğultu, fan, rüzgâr, klavye, kalabalık sesi gider. Hafif / Orta / Tam. Ekran kartı gerekmez",
+        "Ağır Çekim: 2x / 4x / 8x, yapay zekâ ara karelerle akıcı; ses kapalı ya da yavaşlatılmış",
+        "Toplu Kalite Artırma: birden fazla video ve fotoğrafı Kalite ayarlarınla sırayla işler; biri hata verirse diğerlerine devam eder"
+      ]
+    },
+    {
+      "v": "1.13.22",
+      "notlar": [
+        "Kalite: program kapanıp açılınca son açtığın video/fotoğraf ve ayarları geri geliyor"
+      ]
+    },
+    {
+      "v": "1.13.21",
+      "notlar": [
+        "Kalite → Renk ve görüntü: Hazır renkler (Canlı anime, Doğal, Sinematik, Sıcak, Soğuk, Soluk film, Siyah-beyaz). Sadece rengi değiştirir; seçmek zorunlu değil, tekrar basınca kalkar ve eski ayarlar geri gelir"
+      ]
+    },
+    {
+      "v": "1.13.20",
+      "notlar": [
+        "Kalite sayfasına gelince bütün ayar grupları kapalı açılıyor (düzenli liste)"
+      ]
+    },
+    {
+      "v": "1.13.19",
+      "notlar": [
+        "Kalite: \"Kaliteyi Artır\" düğmesi önizlemenin altına taşındı (tahmini süre ve Varsayılana döndür ile yan yana)"
+      ]
+    },
+    {
+      "v": "1.13.18",
+      "notlar": [
+        "İndirme: yedek indirme yolu da artık duraklatılabiliyor"
+      ]
+    },
+    {
+      "v": "1.13.17",
+      "notlar": [
+        "Editör: dikey 4K (2160×3840) dışa aktarma artık takılmadan oynuyor (bu boyutta otomatik H.265)",
+        "Altyazı düzeltmelerinde büyük harf Türkçe doğru (i → İ)",
+        "Klip Bulucu arama kutusu İ/ı harflerini doğru algılıyor"
+      ]
+    },
+    {
+      "v": "1.13.16",
+      "notlar": [
+        "FPS artırma yeniden düzenlendi: her sahne türü (normal, 2'şer/3'er çizim) kendi doğru ayarıyla işleniyor; çift kare ve donma yok, gereksiz iş yapılmadığı için daha hızlı ve diski daha az dolduruyor",
+        "Yarım kalan eski işlere devam edilirse hatalı parçalar kendiliğinden yeniden yapılır",
+        "Bulunan Anlar önizlemesi: video dosyası değişirse önizleme kopyası yenilenir"
+      ]
+    },
+    {
+      "v": "1.13.15",
+      "notlar": [
+        "FPS artırma: yavaş zoom / yavaş kayma olan sahnelerde görüntünün saniyelerce donması düzeldi"
+      ]
+    },
+    {
+      "v": "1.13.14",
+      "notlar": [
+        "Büyük videolar (2304 pikselden yüksek, ör. 2160×2600) artık oynatıcıda takılmıyor: bu boyutlarda otomatik H.265 kaydediliyor",
+        "Kalite çıktısında renk aralığı düzeltildi (bazı oynatıcılarda soluk/yanlış renk çıkmaz)"
+      ]
+    },
+    {
+      "v": "1.13.13",
+      "notlar": [
+        "FPS artırma: tekrar eden kare içeren videolarda (ör. 24→30 çevrilmiş anime) bazı karelerin iki kez çıkıp hareketi takılttığı hata düzeldi"
+      ]
+    },
+    {
+      "v": "1.13.12",
+      "notlar": [
+        "Kalite: işlem durumu (yüzde, kalan süre, duraklat/iptal) önizlemenin altında yatay; ayarlar paneli daha geniş",
+        "Kalite: işlem durumu (yüzde, kalan süre, duraklat/iptal) önizlemenin altında yatay; ayarlar paneline daha çok yer kaldı"
+      ]
+    },
+    {
+      "v": "1.13.11",
+      "notlar": [
+        "Kalite ayar düğmeleri yeni düzende: eşit satırlar, açıklamalar küçük ikinci satırda, yazılar kırılmıyor"
+      ]
+    },
+    {
+      "v": "1.13.10",
+      "notlar": [
+        "Kalan süre artık sürekli artmıyor: ilk parça bitince parça sürelerinden hesaplanıp düzgün geri sayıyor"
+      ]
+    },
+    {
+      "v": "1.13.9",
+      "notlar": [
+        "Donanım koruması: Ekran kartı kullanım sınırı (%50–100) ayarlanabiliyor"
+      ]
+    },
+    {
+      "v": "1.13.8",
+      "notlar": [
+        "Yarım kalan işe devam edince video ve ayarları Kalite sayfasında görünüyor (önizleme boş kalmıyor)"
+      ]
+    },
+    {
+      "v": "1.13.7",
+      "notlar": [
+        "FPS artırma iyileşti: yeni RIFE v4.25 modeli (daha net ara kareler)",
+        "Sahne geçişlerinde ve flaşlarda bulanık/hayalet kare çıkmıyor (kurgudaki bulanıklık efektleri etkilenmez)",
+        "Animede tekrar eden kareler algılanıyor: hareket takılmadan, eşit hızda akıyor",
+        "Parça geçişlerindeki küçük takılma giderildi; büyük videolarda (2K/4K) hızlı hareket daha doğru"
+      ]
+    },
+    {
+      "v": "1.13.6",
+      "notlar": [
+        "Bulunan Anlar düzeldi: sayfa kendini durmadan yeniliyordu (kartlar soluk/eksik görünüyordu, önizleme oynamıyordu)",
+        "Bulunan Anlar önizlemesi her videoda oynuyor (oynatılamayan biçimler otomatik dönüştürülür)",
+        "An kartlarında tuşlar düzgün sığıyor, grafikteki numaralar üst üste binmiyor"
+      ]
+    },
+    {
+      "v": "1.13.5",
+      "notlar": [
+        "Araçlar bölümü kaldırıldı (Video Arka Plan Sil, Kapak Stüdyosu, Kanal Analizi); menü sadeleşti"
+      ]
+    },
+    {
+      "v": "1.13.4",
+      "notlar": [
+        "Serbest ayar: Anime motoru (Otomatik / HFA2k) ve Gerçek görüntü motoru (UltraSharp / Nomos8k / Siax / LSDIR+) seçilebiliyor"
+      ]
+    },
+    {
+      "v": "1.13.3",
+      "notlar": [
+        "Anime modeli: çizgiler koyulaşıp belirginleşiyor, renkler canlanıp derinleşiyor, netlik güçlendi (süper örnekleme hep açık): fark gözle görülür",
+        "Yeni varsayılan ayarlar: süper örnekleme açık, keskinlik 65, detay 35, gürültü 25, kenar yumuşatma 25, titreme 30"
+      ]
+    },
+    {
+      "v": "1.13.2",
+      "notlar": [
+        "Dışa aktarma daha hızlı: video ekran kartında çözülüyor (olmazsa işlemciye geçer), bulanık arka plan ve parlama efekti çok daha hızlı; kalite ve FPS aynı"
+      ]
+    },
+    {
+      "v": "1.13.1",
+      "notlar": [
+        "Fotoğraflarda Anime modeli artık Waifu2x (CUnet) kullanıyor: çizgiler kalınlaşmaz, gri tonlar ve taramalar korunur",
+        "Fotoğraflarda renk çözünürlüğü korunuyor, gereksiz ön filtreler kaldırıldı; Waifu2x çalışmazsa kendiliğinden eski modele geçer"
+      ]
+    },
+    {
+      "v": "1.13.0",
+      "notlar": [
+        "Asistan artık editördeki her şeyi yapabiliyor: altyazı rengi/boyutu/yazı tipi/konumu, yazı ekle-değiştir-sil, renk filtresi, efektler, zoom, geçiş, biçim, ad ve diğer tüm ayarlar"
+      ]
+    },
+    {
+      "v": "1.12.11",
+      "notlar": [
+        "Görev çubuğuna sabitleyince Python simgesi yerine B.E.K logosu çıkar ve doğrudan program açılır"
+      ]
+    },
+    {
+      "v": "1.12.10",
+      "notlar": [
+        "Masaüstü simgesi yeni logoya geçiyor (Windows simge önbelleği yenilenir)"
+      ]
+    },
+    {
+      "v": "1.12.9",
+      "notlar": [
+        "Düzeltme: FPS düşürme (ör. 30 → 24) artık çalışıyor",
+        "Çıkan dosya adı gerçek boyutu gösteriyor (_2K, _4K, _FullHD)"
+      ]
+    },
+    {
+      "v": "1.12.8",
+      "notlar": [
+        "Yeni logo: beyaz zemin, mavi-mor 'bek' yazısı"
+      ]
+    },
+    {
+      "v": "1.12.7",
+      "notlar": [
+        "Kalite: her bölümde '↺ Sıfırla' tuşu (Netlik, Renk, Yüz, FPS, Çıktı, Serbest ayar, Koruma...)"
+      ]
+    },
+    {
+      "v": "1.12.6",
+      "notlar": [
+        "Köşedeki 'işlem sürüyor' kutusu kalktı; süren işler sol menüde küçük halka olarak görünüyor, tıklayınca liste açılır"
+      ]
+    },
+    {
+      "v": "1.12.5",
+      "notlar": [
+        "Kalite: sadece 1x / 2x / 3x / 4x / Özel büyütme (2K/4K/8K kaldırıldı, sonuç boyutu altında yazıyor)"
+      ]
+    },
+    {
+      "v": "1.12.4",
+      "notlar": [
+        "Kalite: hazır ayarlar kaldırıldı, her şeyi kendin seçiyorsun (kaydettiğin kendi ayarların duruyor)"
+      ]
+    },
+    {
+      "v": "1.12.3",
+      "notlar": [
+        "Kurulum dosyası artık BEK_Kurulum.exe (eski link de çalışıyor); Programı paylaş yeni linki kopyalar"
+      ]
+    },
+    {
+      "v": "1.12.2",
+      "notlar": [
+        "Yapay zekâ modelleri 4'e indi (Anime, Gerçek görüntü, Hızlı, Yapay zekâsız) ve yeni sade tasarım"
+      ]
+    },
+    {
+      "v": "1.12.1",
+      "notlar": [
+        "Logo mavi oldu",
+        "Hazır ayar seçmek zorunlu değil: seçili olana tekrar basınca kalkar, kendi ayarların geri gelir"
+      ]
+    },
+    {
+      "v": "1.12.0",
+      "notlar": [
+        "Yeni isim: B.E.K (Bul · Editle · Kaliteyi artır) ve yeni logo",
+        "Kalite: Büyütme (1x/2x/3x/4x) ve çözünürlük (HD, Full HD, 2K, 4K, 8K, Özel) artık senin seçimin; hazır ayarlar değiştirmez",
+        "Kalite: Süper örnekleme ile çizgiler pürüzsüz, basamaklı/kırık olmaz (Anime ve Üst Düzey ayarlarında açık)",
+        "Anime ayarı daha yumuşak ve düzgün çizgiler için yeniden ayarlandı",
+        "Önizleme yakınlaştırınca yumuşak gösterir; 'Piksel' tuşuyla piksel görünümü",
+        "Ekran kartı sıcaklığı canlı takip (2 saniyede bir), sol menüde de görünür",
+        "Araçlar sayfası sadeleşti"
+      ]
+    },
+    {
+      "v": "1.11.0",
+      "notlar": [
+        "Yeni: Araçlar sayfası",
+        "Video Arka Plan Sil: yeşil perde olmadan kişiyi ayır; arkasına renk, bulanık, resim, video koy ya da şeffaf yap",
+        "Kapak Stüdyosu: kişiyi otomatik kes, şablonlar, büyük yazı, emoji, ok; YouTube / Shorts / kare kapak kaydet",
+        "Kanal Analizi: en iyi gün ve saat, Shorts mı uzun mu, tutan videolar ve başlıklar, öneriler",
+        "Kalite: serbest ayar (özel çözünürlük, FPS, sıkıştırma, kodlama hızı, ses) ve kendi ayarlarını kaydet",
+        "Donanım koruması: ekran kartı ısınınca iş durur, soğuyunca devam eder; Sessiz / Dengeli / Tam güç"
+      ]
+    },
+    {
+      "v": "1.10.2",
+      "notlar": [
+        "Tek dosya kurulum: KesitStudyosu_Kurulum.exe — indir, çift tıkla, İleri'ye bas",
+        "Ayarlar → Programı paylaş: kurulum linkini tek tuşla kopyala"
+      ]
+    }
+  ]
 }
