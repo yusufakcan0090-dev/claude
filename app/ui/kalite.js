@@ -46,15 +46,46 @@
   };
   // ▶ Oynat: iş bittiyse sonucu (orijinalle karşılaştırmalı), yoksa açık dosyayı oynatır
   /* --- önizleme alanında oynatma: ▶ basınca video tam burada oynar --- */
+  const vidB = $('#kqVidB');  // karşılaştırmada "önce" (orijinal) videosu, çizginin solunda
   const vid = $('#kqVid'), PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>', PAUSE_SVG = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
   Q.playing = null;  // {path, off}: oynayan dosya ve kaydırıcıya göre zaman farkı
   const vidUrl = async (path, zorla) => (await KS.api('/api/oynat', { path, zorla: !!zorla }));
   const showVid = on => {
-    vid.hidden = !on; $('#kqVTag').hidden = !on;
-    if (Q.w) { stage.hidden = on; handle.hidden = on; $('#kqTagL').hidden = on; $('#kqTagR').hidden = on; }
+    const cmp = on && Q.playing && Q.playing.cmp;
+    vid.hidden = !on; vidB.hidden = !cmp; $('#kqVTag').hidden = !on || cmp;
+    if (Q.w) { stage.hidden = on; handle.hidden = on && !cmp; $('#kqTagL').hidden = on && !cmp; $('#kqTagR').hidden = on && !cmp; }
+    if (cmp) { $('#kqTagL').textContent = 'ÖNCE'; $('#kqTagR').textContent = 'SONRA'; }
+    vid.classList.toggle('cmp', !!cmp); vidB.classList.toggle('cmp', !!cmp);
     $('#kqPlay').innerHTML = on && !vid.paused ? PAUSE_SVG : PLAY_SVG;
+    Q.layout();
   };
-  Q.stopPlay = () => { if (!Q.playing) return; vid.pause(); Q.playing = null; vid.removeAttribute('src'); vid.load(); showVid(false); };
+  Q.stopPlay = () => {
+    if (!Q.playing) return;
+    vid.pause(); vidB.pause(); Q.playing = null;
+    [vid, vidB].forEach(v => { v.removeAttribute('src'); v.load(); v.removeAttribute('style'); });
+    showVid(false);
+  };
+  // "önce" videosunu sonuca kilitler (aynı an)
+  const syncB = force => {
+    if (!Q.playing || !Q.playing.cmp || !vidB.src) return;
+    const want = vid.currentTime + Q.playing.off;
+    if (force || Math.abs(vidB.currentTime - want) > 0.6) vidB.currentTime = want;
+    if (vid.paused && !vidB.paused) { vidB.pause(); vidB.currentTime = want; } else if (!vid.paused && vidB.paused) vidB.play().catch(() => { });
+    if (!lockRaf) lockRaf = requestAnimationFrame(lock);
+  };
+  // oynarken her karede: küçük kaymayı hızla kapatır (atlama yapmadan), büyük kaymada direkt eşitler
+  let lockRaf = 0;
+  const lock = () => {
+    lockRaf = 0;
+    if (!Q.playing || !Q.playing.cmp) return;
+    if (!vid.paused && !vid.seeking && !vidB.seeking) {
+      const d = vid.currentTime + Q.playing.off - vidB.currentTime;
+      if (Math.abs(d) > 0.6) vidB.currentTime = vid.currentTime + Q.playing.off + 0.05;
+      else vidB.playbackRate = vid.playbackRate * (1 + Math.max(-0.5, Math.min(0.5, d * 5)));
+    } else vidB.playbackRate = vid.playbackRate;
+    lockRaf = requestAnimationFrame(lock);
+  };
+  vid.addEventListener('seeked', () => syncB(true));
   Q.togglePlay = async () => {
     if (Q.playing) { if (vid.paused) vid.play(); else vid.pause(); return; }
     const res = Q.done && Q.done.path ? Q.done : null, path = res ? res.path : (Q.src && Q.src.path);
@@ -63,12 +94,18 @@
     $('#kqLoad').hidden = false; $('#kqLoadT').textContent = 'Oynatma hazırlanıyor...';
     try {
       let r = await vidUrl(path);
-      Q.playing = { path, off, dene: r.dene };
-      $('#kqVTag').textContent = res ? 'SONUÇ' : 'ORİJİNAL'; $('#kqVTag').classList.toggle('src', !res);
+      // bitmiş sonuç + aynı ekran şekli: önce/sonra yan yana (çizgiyle) oynar
+      const cmp = !!(res && Q.src && Q.w && (!Q.opts.bicim || Q.opts.bicim === 'kaynak') && Q.zoom >= 1);
+      let rb = null;
+      if (cmp) { try { rb = await vidUrl(Q.src.path); } catch (e) { rb = null; } }
+      Q.playing = { path, off, dene: r.dene, cmp: !!rb };
+      $('#kqVTag').textContent = res ? 'SONUÇ' : 'ORİJİNAL · sonrası işlem bitince'; $('#kqVTag').classList.toggle('src', !res);
       const start = Math.max(0, +tIn.value - off);
       vid.src = r.url; vid.currentTime = start;
-      await vid.play().catch(() => { });
+      if (rb) { vidB.src = rb.url; vidB.currentTime = start + off; }
       showVid(true);
+      await vid.play().catch(() => { });
+      syncB(true);
     } catch (e) { Q.playing = null; KS.toast(KS.esc(e.message), 'err'); }
     finally { $('#kqLoad').hidden = true; }
   };
@@ -82,13 +119,16 @@
     }
     Q.stopPlay(); KS.toast('Bu video burada oynatılamadı.', 'err');
   };
-  vid.onplay = vid.onpause = () => { if (Q.playing) $('#kqPlay').innerHTML = vid.paused ? PLAY_SVG : PAUSE_SVG; };
+  vid.onplay = vid.onpause = () => { if (Q.playing) { $('#kqPlay').innerHTML = vid.paused ? PLAY_SVG : PAUSE_SVG; syncB(); } };
+  vid.onratechange = () => syncB();
+  vidB.onerror = () => { if (Q.playing && Q.playing.cmp) { Q.playing.cmp = false; showVid(true); } };
   vid.ontimeupdate = () => {
     if (!Q.playing || !Q.src) return;
     const t = Math.min(+tIn.max, vid.currentTime + Q.playing.off);
     tIn.value = t.toFixed(2); $('#kqTime').textContent = fmt(t); KS.paintRange(tIn);
+    syncB();
   };
-  vid.onended = () => { if (Q.playing) { vid.currentTime = 0; vid.play().catch(() => { }); } };
+  vid.onended = () => { if (Q.playing) { vid.currentTime = 0; vid.play().catch(() => { }); syncB(true); } };
   $('#kqPlay').onclick = () => Q.togglePlay();
   addEventListener('keydown', e => {
     if (!Q.playing || KS.page !== 'kalite' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || KS.modalOpen()) return;
@@ -325,6 +365,11 @@
     const lx = vw * Q.split;
     bWrap.style.width = Math.max(0, lx - left) + 'px';
     handle.style.left = lx + 'px';
+    if (Q.playing && Q.playing.cmp) {
+      const box = { left: left + 'px', top: top + 'px', width: w + 'px', height: h + 'px' };
+      Object.assign(vid.style, box); Object.assign(vidB.style, box);
+      vidB.style.clipPath = `inset(0 ${Math.max(0, w - (lx - left))}px 0 0)`;
+    }
     aImg.style.imageRendering = bImg.style.imageRendering = Q.pix && Q.zoom > 1 ? 'pixelated' : 'auto';
   };
   new ResizeObserver(() => Q.layout()).observe(view);

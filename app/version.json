@@ -1,11 +1,16 @@
 {
-  "version": "1.16.11",
+  "version": "1.16.12",
   "date": "2026-11-28",
   "notes": [
-    "▶ basınca video artık önizleme alanının içinde oynuyor (orijinal ya da bitince sonuç); boşluk: oynat/durdur, ← →: kare kare",
-    "ProRes gibi açılamayan videolar oynatma için otomatik hazırlanıyor"
+    "İş bitince ▶ ile önce/sonra çizgisi oynarken de duruyor: solda orijinal, sağda sonuç aynı anda oynar, çizgiyi kaydırabilirsin"
   ],
   "gecmis": [
+    {
+      "v": "1.16.12",
+      "notlar": [
+        "İş bitince ▶ ile önce/sonra çizgisi oynarken de duruyor: solda orijinal, sağda sonuç aynı anda oynar, çizgiyi kaydırabilirsin"
+      ]
+    },
     {
       "v": "1.16.11",
       "notlar": [

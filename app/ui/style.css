@@ -1713,3 +1713,7 @@ html[data-tema=acik] *{backdrop-filter:none!important}
 .kq-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:2}
 .kq-vtag{z-index:3}
 .kq-vtag.src{background:#000a!important}
+.kq-vid.cmp{inset:auto;object-fit:fill}
+.kq-vidb{z-index:2}
+#kqVid.cmp{z-index:1}
+#kqHandle,.kq-tag{z-index:4}
