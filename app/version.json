@@ -1,12 +1,16 @@
 {
-  "version": "1.16.4",
+  "version": "1.16.5",
   "date": "2026-11-28",
   "notes": [
-    "FPS takılması kökten düzeltildi: ara kareler artık tam zamanına düşüyor (29.97 → 89.91 gibi tam katlar)",
-    "Sert sahne geçişlerinde iki farklı görüntü artık birbirine erimiyor",
-    "Kalite kaybı azaltıldı: ara kareler tam renkli ve en yüksek kalitede işleniyor, çıktı kalitesi bir kademe yükseldi"
+    "Ara kareler daha net: RIFE 4.26 large (olmazsa 4.26 ve 4.25 ile devam eder)"
   ],
   "gecmis": [
+    {
+      "v": "1.16.5",
+      "notlar": [
+        "Ara kareler daha net: RIFE 4.26 large (olmazsa 4.26 ve 4.25 ile devam eder)"
+      ]
+    },
     {
       "v": "1.16.4",
       "notlar": [

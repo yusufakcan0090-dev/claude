@@ -40,13 +40,13 @@ TOOLS = {
         "url": ("https://github.com/nihui/rife-ncnn-vulkan/releases/download/20221029/rife-ncnn-vulkan-20221029-windows.zip" if IS_WIN
                 else "https://github.com/nihui/rife-ncnn-vulkan/releases/download/20221029/rife-ncnn-vulkan-20221029-ubuntu.zip"),
         "exe": "rife-ncnn-vulkan" + EXE,
-    },    # yeni RIFE (v4.26, yedeği v4.25): daha az bulanık ara kare; çalışmazsa eski sürüme dönülür
+    },    # yeni RIFE (v4.26 large, yedekleri v4.26 ve v4.25): en net ara kare; çalışmazsa sıradakine dönülür
     "rife4": {
-        "url": ("https://raw.githubusercontent.com/yusufakcan0090-dev/claude/araclar/rife-bek-20251129-windows.zip" if IS_WIN
+        "url": ("https://raw.githubusercontent.com/yusufakcan0090-dev/claude/araclar/rife-bek-20251129L-windows.zip" if IS_WIN
                 else "https://github.com/nihui/rife-ncnn-vulkan/releases/download/20221029/rife-ncnn-vulkan-20221029-ubuntu.zip"),
         "exe": "rife-ncnn-vulkan" + EXE,
-        "model": "rife-v4.26" if IS_WIN else "rife-v4.6",
-        "yedek": "rife-v4.25" if IS_WIN else None,
+        "model": "rife-v4.26-large" if IS_WIN else "rife-v4.6",
+        "yedek": ("rife-v4.26", "rife-v4.25") if IS_WIN else (),
     },
 }
 # model -> (dosya adı, ölçek)
@@ -339,7 +339,7 @@ def _rife_chunk(job, tools, cur, work, X, QV, start, n, total, mult, height, sp,
 
 
 def _rife_tools(job, state):
-    """Kullanılacak RIFE'lar sırayla [(exe, model)]: v4.26, yedek v4.25, en son eski v4.6.
+    """Kullanılacak RIFE'lar sırayla [(exe, model)]: v4.26 large, yedekler v4.26 ve v4.25, en son eski v4.6.
     Yarım kalan iş hangi modelle başladıysa onunla bitirilir (parçalar birbirini tutsun)."""
     out = []
     t = TOOLS["rife4"]
@@ -348,7 +348,7 @@ def _rife_tools(job, state):
     except Exception:
         exe = tool_path("rife4")  # yeni paket inmediyse eldeki eski paketle devam
     if exe:
-        for m in (t.get("model"), t.get("yedek")):
+        for m in (t.get("model"), *(t.get("yedek") or ())):
             if m and (exe.parent / m).is_dir() and (exe, m) not in out:
                 out.append((exe, m))
     try:
