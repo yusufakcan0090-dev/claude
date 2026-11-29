@@ -1692,3 +1692,17 @@ html[data-tema=acik] *{backdrop-filter:none!important}
 #page-kalite .kq-seg[style*="--c"]:not(.kq-seg2) button{flex:1 1 calc(100% / var(--c) - 6px)!important;min-height:40px!important;border-radius:11px!important;background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.08)!important;box-shadow:none!important;color:#dfe3f5!important}
 #page-kalite .kq-seg[style*="--c"]:not(.kq-seg2) button:hover{border-color:rgba(255,255,255,.2)!important;background:rgba(255,255,255,.06)!important}
 #page-kalite .kq-seg[style*="--c"]:not(.kq-seg2) button.on{background:linear-gradient(135deg,rgba(79,141,255,.16),rgba(155,92,255,.10))!important;border-color:#7d8cff!important;box-shadow:0 0 0 1px #7d8cff inset,0 8px 22px -14px #7b6cff!important;color:#fff!important}
+/* program içi oynatıcı */
+.kpl{position:fixed;inset:0;z-index:150;display:flex;flex-direction:column;background:rgba(6,7,16,.96);backdrop-filter:blur(14px);opacity:0;transition:opacity .2s}
+.kpl.show{opacity:1}
+.kpl-top{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid rgba(255,255,255,.07)}
+.kpl-top b{font-size:14px;color:#eef0ff;max-width:45vw;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpl-info{font-size:12px;color:#8f97b8}.kpl-sp{flex:1}
+.kpl-stage{flex:1;min-height:0;position:relative;display:grid;place-items:center;padding:14px}
+.kpl-stage video,.kpl-stage img{max-width:100%;max-height:100%;border-radius:12px;background:#000;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.kpl-tag{position:absolute;top:24px;right:28px;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;background:linear-gradient(135deg,#4f8dff,#9b5cff);color:#fff}
+.kpl-tag.src{background:#000a}
+.kpl-bar{display:flex;align-items:center;gap:10px;padding:12px 18px 16px;border-top:1px solid rgba(255,255,255,.07)}
+.kpl-bar input[type=range]{flex:1}
+.kpl-time{font-size:12px;color:#aab;min-width:36px;text-align:center;font-variant-numeric:tabular-nums}
+.kpl-bar .btn.on{border-color:#7d8cff!important;color:#fff}

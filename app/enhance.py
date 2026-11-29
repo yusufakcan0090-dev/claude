@@ -836,7 +836,7 @@ def process_image(job, path, opts):
     preview(path, 0, opts, final=out)
     _check(job)
     job.set(1, "Hazır! " + out.name)
-    return {"path": str(out), "name": out.name, "image": True}
+    return {"path": str(out), "name": out.name, "image": True, "src": str(path)}
 
 
 # ---------------------------------------------------------------- tüm video
@@ -1091,7 +1091,7 @@ def process(job, path, opts, resume=None):
                 raise RuntimeError("Kalite artırma başarısız: " + (err or "")[-250:])
             job.set(1, "Hazır! " + out.name)
             ok = True
-            return {"path": str(out), "name": out.name}
+            return {"path": str(out), "name": out.name, "src": str(path)}
         f0 = int(round(t0 * sfps))
         total_frames = max(1, int(dur * sfps))
         # kayıpsız modda ara kareler PNG (hiç kalite kaybı yok); disk dolmasın diye parçalar daha küçük
@@ -1175,7 +1175,7 @@ def process(job, path, opts, resume=None):
              "-map", "0:v", "-map", "1:a?", "-c:v", "copy", *aud, "-shortest", "-movflags", "+faststart", str(out)], job)
         job.set(1, "Hazır! " + out.name)
         ok = True
-        return {"path": str(out), "name": out.name}
+        return {"path": str(out), "name": out.name, "src": str(path)}
     except Exception:
         out.unlink(missing_ok=True)
         raise

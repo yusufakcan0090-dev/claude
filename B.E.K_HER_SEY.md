@@ -1,7 +1,7 @@
 # B.E.K: Uygulamanın her şeyi
 
 **B.E.K** = **B**ul · **E**ditle · **K**aliteyi artır (eski adı: Kesit Stüdyosu)
-Sürüm: **1.16.6** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
+Sürüm: **1.16.7** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
 
 ---
 
@@ -162,6 +162,7 @@ app/
 
 ## 9. Sürüm geçmişi (özet)
 - **1.12.x:** Görev çubuğu simgesi (AppUserModelID); B.E.K adı ve "bek" logosu, BEK_Kurulum.exe; serbest büyütme (1x–4x/Özel); süper örnekleme; 4 modele inen sade model kartları; hazır ayarlar kaldırıldı; bölüm bölüm sıfırlama; canlı sıcaklık; işler sol menüde halka; FPS düşürme ve dosya adı düzeltmeleri; masaüstü simgesi yenileme
+- **1.16.7:** KS.player(path, src): program içi oynatıcı (/media/kalite_src ile), kare adımı 1/fps, hız, döngü, Önce/Sonra (B, zamanı korur), Esc; açılamazsa /api/play ile dışarıda açar. Kalite sonuçlarına "src" eklendi
 - **1.16.6:** FPS Topaz (chf-3) ile ölçülerek eşlendi: DUP=0 (tekrar atlama yok, her kare çifti ara kare, birebir duruşlar duruş), CUT_HARD .36 / CUT_MIN .10 (sahne değişimi kararı 102 geçişin 101inde Topaz ile aynı). Duruş/hareket deseni uyumu %81 -> %99. RIFE_V=5
 - **1.16.5:** RIFE v4.26-large varsayılan (TOOLS rife4 model, "yedek" artık liste: v4.26, v4.25). Paket araclar/rife-bek-20251129L (TNTwise deposundan, d133d15 2024-11-18; motor 20250112 ile uyumlu, katmanlar aynı)
 - **1.16.4:** FPS: NTSC kaynak FPS tam değeri (30000/1001 vb.); oran limit_denominator(8) ile %0.6 içinde tam orana yuvarlanır (29.97->90 = 3x, 89.91 FPS; ağır çekimde out_fps=tfps/yavas). rife_steps: hatasız (err<.02) en küçük bölme, aralık lo..max(17,min(64,lo*6)); eskiden .25 hata kabul ediliyordu (0.4/0.2/0.4 adım = mikro takılma) ve yüksek katlarda F<gereken -> tekrar kare. CUT_HARD .30->.12, CUT_MIN .10->.05 (farklı çizime sert geçişler eritilmez). Ara JPG: q1 + yuvj444p. yuksek CRF 15->14 (h265 16). RIFE_V=4
@@ -204,7 +205,7 @@ app/
 
 ```
 B.E.K projesine devam ediyoruz. Bana "çarım 👑" diye hitap et, Türkçe ve kısa konuş.
-Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.6.
+Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.7.
 Güncelleme: app/version.json sürüm+not → bash kur/derle.sh → commit → git push origin HEAD:kesit-studyosu (programlar kendisi günceller).
 Bilgisayarımdaki klasöre (C:\Users\yusuf\Desktop\KesitStudyosu) dosya yazma; sadece okuyabilirsin.
 Dosya yapısı ve özellikler için depodaki B.E.K_HER_SEY.md'yi oku.

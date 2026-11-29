@@ -329,7 +329,7 @@
           <div class="kq-run-btns"><button class="btn primary" id="kqDAdd">▶ Oynat</button><button class="btn ghost" id="kqDShow">Klasörde göster</button></div>
           <button class="btn ghost sm" id="kqDOk">Tamam</button></div>`;
         $('#kqDShow', box).onclick = () => KS.api('/api/reveal', { path: res.path });
-        $('#kqDAdd', box).onclick = () => KS.api('/api/play', { path: res.path });
+        $('#kqDAdd', box).onclick = () => KS.player(res.path, res.src || (Q.src && Q.src.path));
         $('#kqDOk', box).onclick = () => { Q.done = null; Q.status(); };
       }
       return;
@@ -389,7 +389,7 @@
     if (KS.page === 'kalite') return;
     KS.toast(`Kalite artırıldı: <b>${KS.esc(res.name)}</b>`, 'ok', [
       { label: 'Klasörde göster', fn: () => KS.api('/api/reveal', { path: res.path }) },
-      { label: '▶ Oynat', primary: true, fn: () => KS.api('/api/play', { path: res.path }) },
+      { label: '▶ Oynat', primary: true, fn: () => KS.player(res.path, res.src) },
     ], 0);
   });
   KS.hooks.state.push(() => { if (!Q.opts && KS.state.settings) Q.opts = Object.assign({}, DEF, KS.state.settings.kalite_ayar || {}); });

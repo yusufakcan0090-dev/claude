@@ -501,3 +501,64 @@ window.addEventListener('load', async () => {
   setTimeout(() => KS.checkUpdate(false, false), 2500);
   $$('input[type=range]').forEach(KS.paintRange);
 });
+
+/* ================================================================ program içi oynatıcı */
+// Sonucu programın içinde oynatır: kare kare ilerleme, yavaşlatma, önce/sonra. Açılamazsa dışarıdaki oynatıcıya geçer.
+KS.player = async (path, srcPath) => {
+  if (!path) return;
+  const isImg = /\.(png|jpe?g|webp|bmp|gif|tiff?)$/i.test(path);
+  const url = p => '/media/kalite_src?path=' + encodeURIComponent(p);
+  let fps = 30;
+  try { const i = await KS.api('/api/kalite/info?path=' + encodeURIComponent(path)); fps = +i.fps || 30; } catch (e) { }
+  const old = $('#kpl'); if (old) old.remove();
+  const el = document.createElement('div'); el.id = 'kpl'; el.className = 'kpl';
+  const name = KS.esc(path.split(/[\\/]/).pop());
+  el.innerHTML = `<div class="kpl-top"><b>${name}</b><span class="kpl-info" id="kplInfo">${isImg ? '' : Math.round(fps * 100) / 100 + ' FPS'}</span>
+      <span class="kpl-sp"></span>${srcPath ? '<button class="btn ghost sm" id="kplAB" title="Orijinal ile karşılaştır (B)">⇆ Önce / Sonra</button>' : ''}
+      <button class="btn ghost sm" id="kplExt">Dışarıda aç</button><button class="btn ghost sm" id="kplX" title="Kapat (Esc)">✕</button></div>
+    <div class="kpl-stage">${isImg ? `<img id="kplImg" src="${url(path)}">` : `<video id="kplV" src="${url(path)}" autoplay playsinline></video>`}<span class="kpl-tag" id="kplTag">SONRA</span></div>
+    ${isImg ? '' : `<div class="kpl-bar"><button class="btn primary sm" id="kplPlay">⏸</button><button class="btn ghost sm" id="kplPrev" title="Önceki kare (←)">◀ Kare</button><button class="btn ghost sm" id="kplNext" title="Sonraki kare (→)">Kare ▶</button>
+      <span class="kpl-time" id="kplT">0:00</span><input type="range" id="kplSeek" min="0" max="1000" value="0"><span class="kpl-time" id="kplD">0:00</span>
+      <div class="seg" id="kplSpd">${[[0.25, '¼x'], [0.5, '½x'], [1, '1x']].map(([v, n]) => `<button data-v="${v}" class="${v === 1 ? 'on' : ''}">${n}</button>`).join('')}</div>
+      <button class="btn ghost sm" id="kplLoop" title="Döngü">🔁</button></div>`}`;
+  document.body.appendChild(el);
+  requestAnimationFrame(() => el.classList.add('show'));
+  let showingSrc = false, closed = false;
+  const close = () => { if (closed) return; closed = true; const v = $('#kplV'); if (v) { v.onerror = v.ontimeupdate = v.onplay = v.onpause = v.onloadedmetadata = null; v.pause(); v.removeAttribute('src'); v.load(); } el.remove(); removeEventListener('keydown', key, true); };
+  const external = () => { KS.api('/api/play', { path: showingSrc ? srcPath : path }).catch(() => { }); };
+  $('#kplX').onclick = close; $('#kplExt').onclick = external;
+  const v = $('#kplV');
+  const fmt = s => { s = Math.max(0, s || 0); return Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0'); };
+  if (v) {
+    v.loop = true;
+    let failed = false;
+    v.onerror = () => {
+      if (failed || closed) return; failed = true;
+      if (showingSrc) { KS.toast('Orijinal video bu oynatıcıda açılamıyor, sonuca dönüldü.', 'err'); showingSrc = false; v.src = url(path); return; }
+      close(); KS.toast('Bu video programın içinde açılamadı, dışarıdaki oynatıcıda açılıyor.'); external();
+    };
+    const sync = () => { if (closed) return; $('#kplT').textContent = fmt(v.currentTime); $('#kplD').textContent = fmt(v.duration); if (v.duration) { const s = $('#kplSeek'); s.value = Math.round(v.currentTime / v.duration * 1000); KS.paintRange && KS.paintRange(s); } $('#kplPlay').textContent = v.paused ? '▶' : '⏸'; };
+    v.ontimeupdate = sync; v.onplay = sync; v.onpause = sync; v.onloadedmetadata = sync;
+    $('#kplPlay').onclick = () => v.paused ? v.play() : v.pause();
+    const step = d => { v.pause(); v.currentTime = Math.max(0, Math.min((v.duration || 0) - 0.001, v.currentTime + d / fps)); };
+    $('#kplPrev').onclick = () => step(-1); $('#kplNext').onclick = () => step(1);
+    $('#kplSeek').oninput = e => { if (v.duration) v.currentTime = e.target.value / 1000 * v.duration; };
+    $$('#kplSpd button').forEach(b => b.onclick = () => { v.playbackRate = +b.dataset.v; $$('#kplSpd button').forEach(x => x.classList.toggle('on', x === b)); });
+    $('#kplLoop').onclick = e => { v.loop = !v.loop; e.target.classList.toggle('on', v.loop); }; $('#kplLoop').classList.add('on');
+  }
+  if ($('#kplAB')) $('#kplAB').onclick = () => {
+    showingSrc = !showingSrc;
+    $('#kplTag').textContent = showingSrc ? 'ÖNCE' : 'SONRA'; $('#kplTag').classList.toggle('src', showingSrc);
+    if (v) { const t = v.currentTime, play = !v.paused, rate = v.playbackRate; v.src = url(showingSrc ? srcPath : path); v.onloadeddata = () => { v.currentTime = t; v.playbackRate = rate; if (play) v.play(); v.onloadeddata = null; }; }
+    else $('#kplImg').src = url(showingSrc ? srcPath : path);
+  };
+  const key = e => {
+    if (!document.body.contains(el)) return;
+    const k = e.key;
+    if (k === 'Escape') { close(); } else if (v && k === ' ') { v.paused ? v.play() : v.pause(); }
+    else if (v && k === 'ArrowLeft') { v.pause(); v.currentTime = Math.max(0, v.currentTime - 1 / fps); } else if (v && k === 'ArrowRight') { v.pause(); v.currentTime += 1 / fps; }
+    else if ((k === 'b' || k === 'B') && $('#kplAB')) $('#kplAB').click(); else return;
+    e.preventDefault(); e.stopPropagation();
+  };
+  addEventListener('keydown', key, true);
+};
