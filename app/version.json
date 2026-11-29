@@ -1,10 +1,18 @@
 {
-  "version": "1.16.10",
+  "version": "1.16.11",
   "date": "2026-11-28",
   "notes": [
-    "Oynat butonu zaman çubuğunun başına taşındı"
+    "▶ basınca video artık önizleme alanının içinde oynuyor (orijinal ya da bitince sonuç); boşluk: oynat/durdur, ← →: kare kare",
+    "ProRes gibi açılamayan videolar oynatma için otomatik hazırlanıyor"
   ],
   "gecmis": [
+    {
+      "v": "1.16.11",
+      "notlar": [
+        "▶ basınca video artık önizleme alanının içinde oynuyor (orijinal ya da bitince sonuç); boşluk: oynat/durdur, ← →: kare kare",
+        "ProRes gibi açılamayan videolar oynatma için otomatik hazırlanıyor"
+      ]
+    },
     {
       "v": "1.16.10",
       "notlar": [

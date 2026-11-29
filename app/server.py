@@ -208,6 +208,58 @@ def media_kalite_src():
     return send_file(p, conditional=True)
 
 
+_OYNAT_LOCK = __import__("threading").Lock()
+
+
+@app.post("/api/oynat")
+def api_oynat():
+    """Program içinde oynatmak için adres. Tarayıcının açamadığı biçimler (ProRes, H.265...) bir kere
+    oynatılabilir kopyaya (H.264, aynı FPS) çevrilir ve saklanır."""
+    import hashlib
+    import json as _json
+    from core import FFPROBE
+    d_ = request.get_json(force=True) or {}
+    p, zorla = d_.get("path") or "", bool(d_.get("zorla"))
+    if not Path(p).exists():
+        return jsonify(error="Dosya bulunamadı"), 400
+    src_url = "/media/kalite_src?path=" + __import__("urllib.parse").parse.quote(p)
+    if enhance.is_image(p):
+        return jsonify(url=src_url, image=True)
+    r = run([FFPROBE, "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=codec_name,pix_fmt", "-of", "json", p])
+    try:
+        st = (_json.loads(r.stdout).get("streams") or [{}])[0]
+    except Exception:
+        st = {}
+    ok_codec = st.get("codec_name") in ("h264", "vp8", "vp9", "av1") and "10" not in (st.get("pix_fmt") or "") and "422" not in (st.get("pix_fmt") or "") and "444" not in (st.get("pix_fmt") or "")
+    if ok_codec and Path(p).suffix.lower() in (".mp4", ".m4v", ".webm", ".mov"):
+        return jsonify(url=src_url)
+    if not zorla and st.get("codec_name") == "hevc" and Path(p).suffix.lower() in (".mp4", ".mov"):
+        return jsonify(url=src_url, dene=True)  # H.265 çoğu bilgisayarda açılır; açılmazsa arayüz kopyasını ister
+    key = hashlib.md5(f"{p}|{Path(p).stat().st_mtime}|{Path(p).stat().st_size}".encode()).hexdigest()[:16]
+    d = CACHE / "oynat"
+    d.mkdir(parents=True, exist_ok=True)
+    out = d / f"{key}.mp4"
+    import time as _t
+    for f in d.glob("*.mp4"):  # eski kopyalar (7 günden eski) silinir
+        try:
+            if _t.time() - f.stat().st_mtime > 7 * 86400:
+                f.unlink()
+        except Exception:
+            pass
+    with _OYNAT_LOCK:
+        if not out.exists():
+            tmp = d / f"{key}.part.mp4"
+            code = run([FFMPEG, "-y", "-i", p, "-map", "0:v:0", "-map", "0:a:0?",
+                        "-vf", "scale='min(1920,iw)':'min(1920,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2",
+                        "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", "-fps_mode", "passthrough",
+                        "-c:a", "aac", "-b:a", "192k", "-movflags", "+faststart", str(tmp)], timeout=3600).returncode
+            if code != 0 or not tmp.exists():
+                tmp.unlink(missing_ok=True)
+                return jsonify(error="Video oynatma için hazırlanamadı"), 500
+            tmp.replace(out)
+    return jsonify(url="/media/kalite_src?path=" + __import__("urllib.parse").parse.quote(str(out)), proxy=True)
+
+
 @app.post("/api/ai/test")
 def api_ai_test():
     import ai

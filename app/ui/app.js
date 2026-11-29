@@ -63,6 +63,7 @@ document.addEventListener('input', e => { if (e.target.type === 'range') KS.pain
 KS.go = page => {
   const prev = KS.page;
   KS.page = page;
+  if (page !== 'kalite' && KS.kalite && KS.kalite.stopPlay) KS.kalite.stopPlay();  // başka sayfaya geçince oynatma durur
   document.body.classList.toggle('on-kalite', page === 'kalite');
   if (page === 'kalite' && KS.kalite) { KS.kalite.loadYarim(); KS.kalite.restore && KS.kalite.restore(); }
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));

@@ -1710,3 +1710,6 @@ html[data-tema=acik] *{backdrop-filter:none!important}
 .kq-playb:hover{transform:scale(1.08)}
 .kq-playb svg{width:16px;height:16px;margin-left:2px}
 .kq-playb.done{box-shadow:0 0 0 2px #3fb56b,0 6px 18px -6px #3fb56baa}
+.kq-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:2}
+.kq-vtag{z-index:3}
+.kq-vtag.src{background:#000a!important}

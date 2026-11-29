@@ -45,7 +45,58 @@
     const s = (KS.state.settings || {}).kalite_son; if (s && s.path) Q.load(s.path, s.opts, true);
   };
   // ▶ Oynat: iş bittiyse sonucu (orijinalle karşılaştırmalı), yoksa açık dosyayı oynatır
-  $('#kqPlay').onclick = () => { if (Q.done && Q.done.path) KS.player(Q.done.path, Q.done.src || (Q.src && Q.src.path)); else if (Q.src) KS.player(Q.src.path); };
+  /* --- önizleme alanında oynatma: ▶ basınca video tam burada oynar --- */
+  const vid = $('#kqVid'), PLAY_SVG = '<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>', PAUSE_SVG = '<svg viewBox="0 0 24 24"><path d="M7 5h4v14H7zM13 5h4v14h-4z" fill="currentColor"/></svg>';
+  Q.playing = null;  // {path, off}: oynayan dosya ve kaydırıcıya göre zaman farkı
+  const vidUrl = async (path, zorla) => (await KS.api('/api/oynat', { path, zorla: !!zorla }));
+  const showVid = on => {
+    vid.hidden = !on; $('#kqVTag').hidden = !on;
+    if (Q.w) { stage.hidden = on; handle.hidden = on; $('#kqTagL').hidden = on; $('#kqTagR').hidden = on; }
+    $('#kqPlay').innerHTML = on && !vid.paused ? PAUSE_SVG : PLAY_SVG;
+  };
+  Q.stopPlay = () => { if (!Q.playing) return; vid.pause(); Q.playing = null; vid.removeAttribute('src'); vid.load(); showVid(false); };
+  Q.togglePlay = async () => {
+    if (Q.playing) { if (vid.paused) vid.play(); else vid.pause(); return; }
+    const res = Q.done && Q.done.path ? Q.done : null, path = res ? res.path : (Q.src && Q.src.path);
+    if (!path || (Q.src && Q.src.image && !res)) return;
+    const off = res ? +(Q.opts.bas || 0) : 0;  // sonuç videosu seçilen aralığın başından başlar
+    $('#kqLoad').hidden = false; $('#kqLoadT').textContent = 'Oynatma hazırlanıyor...';
+    try {
+      let r = await vidUrl(path);
+      Q.playing = { path, off, dene: r.dene };
+      $('#kqVTag').textContent = res ? 'SONUÇ' : 'ORİJİNAL'; $('#kqVTag').classList.toggle('src', !res);
+      const start = Math.max(0, +tIn.value - off);
+      vid.src = r.url; vid.currentTime = start;
+      await vid.play().catch(() => { });
+      showVid(true);
+    } catch (e) { Q.playing = null; KS.toast(KS.esc(e.message), 'err'); }
+    finally { $('#kqLoad').hidden = true; }
+  };
+  vid.onerror = async () => {
+    if (!Q.playing) return;
+    if (Q.playing.dene) {  // H.265 bu bilgisayarda açılmadı: oynatılabilir kopya
+      Q.playing.dene = false; $('#kqLoad').hidden = false; $('#kqLoadT').textContent = 'Oynatma hazırlanıyor...';
+      try { const r = await vidUrl(Q.playing.path, true); const t = vid.currentTime; vid.src = r.url; vid.currentTime = t; vid.play().catch(() => { }); } catch (e) { Q.stopPlay(); }
+      finally { $('#kqLoad').hidden = true; }
+      return;
+    }
+    Q.stopPlay(); KS.toast('Bu video burada oynatılamadı.', 'err');
+  };
+  vid.onplay = vid.onpause = () => { if (Q.playing) $('#kqPlay').innerHTML = vid.paused ? PLAY_SVG : PAUSE_SVG; };
+  vid.ontimeupdate = () => {
+    if (!Q.playing || !Q.src) return;
+    const t = Math.min(+tIn.max, vid.currentTime + Q.playing.off);
+    tIn.value = t.toFixed(2); $('#kqTime').textContent = fmt(t); KS.paintRange(tIn);
+  };
+  vid.onended = () => { if (Q.playing) { vid.currentTime = 0; vid.play().catch(() => { }); } };
+  $('#kqPlay').onclick = () => Q.togglePlay();
+  addEventListener('keydown', e => {
+    if (!Q.playing || KS.page !== 'kalite' || /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || KS.modalOpen()) return;
+    const fps = (Q.src && Q.src.fps) || 30;
+    if (e.key === ' ') { Q.togglePlay(); } else if (e.key === 'ArrowLeft') { vid.pause(); vid.currentTime = Math.max(0, vid.currentTime - 1 / fps); }
+    else if (e.key === 'ArrowRight') { vid.pause(); vid.currentTime += 1 / fps; } else if (e.key === 'Escape') { Q.stopPlay(); Q.preview(); } else return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
   Q.playBtn = () => { const b = $('#kqPlay'); if (!b) return; b.hidden = !(Q.src || (Q.done && Q.done.path)); b.title = Q.done && Q.done.path ? 'Sonucu oynat (B ile orijinale geç)' : 'Oynat'; b.classList.toggle('done', !!(Q.done && Q.done.path)); };
   $('#kqPick').onclick = async () => { try { const f = await KS.api('/api/pick_any', {}); if (f && f.path) { if (f.kind && f.kind !== 'video' && f.kind !== 'image') return KS.toast('Bir video ya da fotoğraf seç', 'err'); Q.load(f.path); } } catch (e) { KS.toast(KS.esc(e.message), 'err'); } };
 
@@ -240,6 +291,7 @@
   Q.previewSoon = () => { clearTimeout(pvT); pvT = setTimeout(Q.preview, 450); Q.remember(); };
   Q.preview = async () => {
     if (!Q.src) return;
+    Q.stopPlay();
     const n = ++pvN, t = Q.src.image ? 0 : +$('#kqT').value;
     $('#kqLoad').hidden = false; $('#kqLoadT').textContent = Q.src.ai_tools || Q.opts.model === 'klasik' ? 'Önizleme hazırlanıyor...' : 'İlk seferde yapay zekâ aracı indiriliyor (~50 MB)...';
     try {
@@ -256,8 +308,8 @@
     finally { if (n === pvN) $('#kqLoad').hidden = true; }
   };
   const tIn = $('#kqT');
-  tIn.oninput = () => { $('#kqTime').textContent = fmt(+tIn.value); KS.paintRange(tIn); };
-  tIn.onchange = () => Q.preview();
+  tIn.oninput = () => { $('#kqTime').textContent = fmt(+tIn.value); KS.paintRange(tIn); if (Q.playing) vid.currentTime = Math.max(0, +tIn.value - Q.playing.off); };
+  tIn.onchange = () => { if (!Q.playing) Q.preview(); };
 
   /* --- karşılaştırma görünümü: kaydırma çizgisi, yakınlaştırma, sürükleme --- */
   Q.layout = () => {
@@ -333,7 +385,7 @@
           <div class="kq-run-btns"><button class="btn primary" id="kqDAdd">▶ Oynat</button><button class="btn ghost" id="kqDShow">Klasörde göster</button></div>
           <button class="btn ghost sm" id="kqDOk">Tamam</button></div>`;
         $('#kqDShow', box).onclick = () => KS.api('/api/reveal', { path: res.path });
-        $('#kqDAdd', box).onclick = () => KS.player(res.path, res.src || (Q.src && Q.src.path));
+        $('#kqDAdd', box).onclick = () => { Q.stopPlay(); Q.togglePlay(); };
         $('#kqDOk', box).onclick = () => { Q.done = null; Q.status(); Q.playBtn(); };
       }
       return;
