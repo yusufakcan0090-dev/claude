@@ -1,7 +1,7 @@
 # B.E.K: Uygulamanın her şeyi
 
 **B.E.K** = **B**ul · **E**ditle · **K**aliteyi artır (eski adı: Kesit Stüdyosu)
-Sürüm: **1.15.4** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
+Sürüm: **1.16.0** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
 
 ---
 
@@ -162,6 +162,7 @@ app/
 
 ## 9. Sürüm geçmişi (özet)
 - **1.12.x:** Görev çubuğu simgesi (AppUserModelID); B.E.K adı ve "bek" logosu, BEK_Kurulum.exe; serbest büyütme (1x–4x/Özel); süper örnekleme; 4 modele inen sade model kartları; hazır ayarlar kaldırıldı; bölüm bölüm sıfırlama; canlı sıcaklık; işler sol menüde halka; FPS düşürme ve dosya adı düzeltmeleri; masaüstü simgesi yenileme
+- **1.16.0:** Görünüm "gece mavisi (cam)": style.css sonundaki "v1.16 görünüm" bloğu (!important ile eski AE tarzı griyi ezer; .bg arka planı lacivert-mor gradyan, açık tema invert için backdrop-filter kapalı). Düzen aynı. RIFE v4.26 (araclar/rife-bek-20251129, yedek v4.25/v4.6, _rife_tools)
 - **1.15.4:** Ayarlar: sol menü (Genel, Güncelleme, Yapay Zekâ, Donanım, Yardım) + sağda kartlar (st-lay/st-nav/st-pane/st-card); KS.stTab son sekmeyi hatırlar; tüm bölümler render edilir, sadece aktif görünür (id'ler aynı). Otomatik güncelleme anahtar (sw-tog). Sayfa dikey+yatay ortalı
 - **1.15.3:** Kurulum küçüldü: requirements = flask, numpy, curl_cffi, pywebview + onnxruntime-directml bağımlılıkları (flatbuffers, packaging, protobuf, sympy; DirectML --no-deps kurulduğu için ŞART). faster-whisper, yt-dlp, deno, requirements-nvidia.txt, transcribe.py, altyazı modeli kaldırıldı. Kurulum adımları 5: ekran kartı, Python, paketler, FFmpeg, kısayol. /api/system gpu = adında NVIDIA geçiyor mu
 - **1.15.2:** Kalite'deki Görsel araçları (arka plan/nesne silme) kaldırıldı; Klip Bulucu/Editör/Araçlar arka uç kodu silindi (44 rota, 11 modül + imgtools/img_worker). updater.ESKI_DOSYALAR + cleanup_old(): açılışta sabit listedeki eski app dosyalarını siler (veri/kullanıcı dosyasına dokunmaz). /api/state projects/analyses artık boş liste. requirements.txt bilerek değiştirilmedi (pip tetiklememek için)
@@ -197,7 +198,7 @@ app/
 
 ```
 B.E.K projesine devam ediyoruz. Bana "çarım 👑" diye hitap et, Türkçe ve kısa konuş.
-Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.15.4.
+Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.0.
 Güncelleme: app/version.json sürüm+not → bash kur/derle.sh → commit → git push origin HEAD:kesit-studyosu (programlar kendisi günceller).
 Bilgisayarımdaki klasöre (C:\Users\yusuf\Desktop\KesitStudyosu) dosya yazma; sadece okuyabilirsin.
 Dosya yapısı ve özellikler için depodaki B.E.K_HER_SEY.md'yi oku.

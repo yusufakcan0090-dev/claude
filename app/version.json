@@ -1,10 +1,18 @@
 {
-  "version": "1.15.4",
+  "version": "1.16.0",
   "date": "2026-11-28",
   "notes": [
-    "Ayarlar yenilendi: bölümler soldaki menüde ayrı ayrı, sayfa ortada"
+    "Yeni görünüm: gece mavisi, yumuşak cam kutular, mavi-mor butonlar",
+    "Akıcılık (FPS) daha iyi: RIFE 4.26 (olmazsa 4.25 ile devam eder)"
   ],
   "gecmis": [
+    {
+      "v": "1.16.0",
+      "notlar": [
+        "Yeni görünüm: gece mavisi, yumuşak cam kutular, mavi-mor butonlar",
+        "Akıcılık (FPS) daha iyi: RIFE 4.26 (olmazsa 4.25 ile devam eder)"
+      ]
+    },
     {
       "v": "1.15.4",
       "notlar": [

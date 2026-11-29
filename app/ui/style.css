@@ -1613,3 +1613,52 @@ body.on-kalite .jobs-dock.only-kq{display:none}
 #page-settings .st-head{margin-top:auto;width:100%}
 #page-settings .settings-grid{margin-bottom:auto;width:100%}
 .st-lay{min-height:460px}
+
+/* ================= v1.16 görünüm: gece mavisi (cam) ================= */
+
+.page{background:transparent!important}
+.sidebar{background:rgba(255,255,255,.03)!important;border-right:1px solid rgba(255,255,255,.07)!important;backdrop-filter:blur(20px)}
+.nav-btn{border-radius:14px!important}
+.nav-btn.active{background:linear-gradient(160deg,#4f7dff55,#9b5cff33)!important;box-shadow:inset 0 0 0 1px #7d8cff66}
+.nav-btn.active::before{background:linear-gradient(#6aa0ff,#a77bff)!important;box-shadow:0 0 12px #8f7bff!important}
+.kq-view,.kq-side,.dn-files,.dn-side{background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:20px!important;backdrop-filter:blur(18px);box-shadow:0 20px 60px -30px #000}
+.kq-view{background:rgba(0,0,0,.35)!important}
+.kq-g{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:14px!important}
+.kq-gi{background:linear-gradient(135deg,#4f7dff40,#9b5cff40)!important;border-radius:10px!important}
+.kq-foot{background:rgba(255,255,255,.03)!important;border-top:1px solid rgba(255,255,255,.07)!important;border-radius:0 0 20px 20px!important}
+.kq-actions{background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:16px!important}
+.kq-go,.btn.primary{background:linear-gradient(135deg,#4f8dff,#9b5cff)!important;border-radius:14px!important;box-shadow:0 10px 30px -8px #7b6cffaa!important}
+.btn{border-radius:10px!important}
+.btn.ghost{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.1)!important}
+.seg{background:rgba(0,0,0,.25)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:10px!important}
+.seg button{border-radius:8px!important}
+.seg button.on,.kq-seg button.on{background:linear-gradient(135deg,#4f8dff,#9b5cff)!important}
+.dn-fmts button{background:rgba(255,255,255,.04)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:12px!important}
+.dn-fmts button.on{background:linear-gradient(160deg,#4f8dff44,#9b5cff22)!important;border-color:#7d8cff!important;box-shadow:0 0 0 1px #7d8cff inset,0 6px 20px -8px #7b6cff!important}
+.dn-empty{border-color:rgba(255,255,255,.12)!important;border-radius:16px!important}
+.dn-big{color:#8fa8ff!important}
+.kq-tag.r{background:linear-gradient(135deg,#4f8dff,#9b5cff)!important}
+.page-head h1{font-weight:800!important;letter-spacing:-.6px!important;background:linear-gradient(90deg,#fff,#b9c4ff);-webkit-background-clip:text;color:transparent!important}
+
+.bg{background:radial-gradient(900px 600px at 15% -10%,#2a2f7a55,transparent 60%),radial-gradient(900px 700px at 100% 110%,#6a2fa055,transparent 60%),#0c0e1a!important}.bg *{display:none!important}
+.kq-view{background:#05060d!important}
+.sidebar{width:72px!important}
+.page-head .sub{color:#9aa4d6!important}
+.kq-g>summary{color:#eef0ff!important}
+.st-nav,.st-card{background:rgba(255,255,255,.035)!important;border:1px solid rgba(255,255,255,.09)!important;border-radius:16px!important;backdrop-filter:blur(18px)}
+.st-tab:hover{background:rgba(255,255,255,.05)!important}
+.st-tab.on{background:linear-gradient(135deg,#4f7dff2e,#9b5cff22)!important;box-shadow:inset 0 0 0 1px #7d8cff55!important}
+.st-tab.on .st-ti,.st-pi{background:linear-gradient(135deg,#4f8dff,#9b5cff)!important}
+.st-ti{background:rgba(255,255,255,.06)!important}
+.st-row{border-top-color:rgba(255,255,255,.07)!important}
+.st-card .st-sys span{background:rgba(0,0,0,.25)!important;border-color:rgba(255,255,255,.08)!important}
+.sw-tog.on{background:linear-gradient(135deg,#4f8dff,#9b5cff)!important}
+.ai-drawer{background:rgba(16,18,34,.92)!important;border-left:1px solid rgba(255,255,255,.08)!important;backdrop-filter:blur(20px)}
+.modal,.mbox{border-radius:18px!important}
+.modal{background:rgba(20,22,40,.97)!important;border:1px solid rgba(255,255,255,.1)!important;box-shadow:0 30px 80px rgba(0,0,0,.6)!important}
+.ai-m{background:rgba(255,255,255,.06)!important;border:1px solid rgba(255,255,255,.07)}
+.ai-m.me{background:linear-gradient(135deg,#4f8dff,#7b5cff)!important;border:0}
+.ai-m.err{background:#4a2333!important}
+.ai-head,.ai-in{border-color:rgba(255,255,255,.07)!important}
+.ai-in textarea{background:rgba(0,0,0,.3)!important;border-color:rgba(255,255,255,.1)!important}
+html[data-tema=acik] *{backdrop-filter:none!important}
