@@ -363,6 +363,14 @@ def _rife_tools(job, state):
     return out
 
 
+def _fr(x):
+    """FPS'i ffmpeg'e tam kesir olarak ver (90000/1001 gibi): dosyaya standart zaman ölçeği yazılır,
+    oynatıcılar kareleri eşit aralıkla gösterir (89.9101 gibi küsurat bazı oynatıcılarda takılma yapıyordu)."""
+    from fractions import Fraction
+    f = Fraction(float(x)).limit_denominator(1001)
+    return f"{f.numerator}/{f.denominator}" if abs(float(f) - float(x)) < 1e-6 else f"{float(x):.6f}"
+
+
 def settings(s=None):
     o = dict(DEFAULT)
     o.update(load_settings().get("kalite_ayar") or {})
@@ -1075,11 +1083,11 @@ def process(job, path, opts, resume=None):
             save_state(0)
             vf = pre_filters(o) + post_filters(o, W, H)
             if mult > 1.01:
-                vf.append(f"minterpolate=fps={tfps:g}:mi_mode=mci:mc_mode=aobmc:vsbmc=1")
+                vf.append(f"minterpolate=fps={_fr(tfps)}:mi_mode=mci:mc_mode=aobmc:vsbmc=1")
                 if out_fps:
-                    vf += [f"setpts={yavas}*PTS", f"fps={out_fps:g}"]
+                    vf += [f"setpts={yavas}*PTS", f"fps={_fr(out_fps)}"]
             elif abs(tfps - sfps) > 0.01:  # FPS düşürme (ör. 30 -> 24)
-                vf.append(f"fps={tfps:g}")
+                vf.append(f"fps={_fr(tfps)}")
             from core import run_ffmpeg_progress
             cmd = [FFMPEG, "-y", "-ss", f"{t0:.3f}", "-t", f"{dur:.3f}", "-i", str(path), "-map", "0:v:0", "-map", "0:a:0?",
                    "-vf", _vf(vf), *enc, *aud, "-movflags", "+faststart", str(out)]
@@ -1157,8 +1165,8 @@ def process(job, path, opts, resume=None):
                                   f"Ara kareler üretiliyor ({tfps:g} FPS)...")
                 rate = out_fps or tfps
             job.set(lo + (hi - lo) * .92, "Video yazılıyor...")
-            _ff([FFMPEG, "-y", "-framerate", f"{rate:.4f}", "-i", str(cur / f"%08d.{X}"), "-vf", _vf(post_filters(o, W, H) + ["scale=out_range=tv", "format=" + ("yuv420p10le" if "yuv420p10le" in enc else "yuv420p")]),
-                 *([] if use_rife else ["-r", f"{tfps:g}"]), *enc, str(seg)], job)
+            _ff([FFMPEG, "-y", "-framerate", _fr(rate), "-i", str(cur / f"%08d.{X}"), "-vf", _vf(post_filters(o, W, H) + ["scale=out_range=tv", "format=" + ("yuv420p10le" if "yuv420p10le" in enc else "yuv420p")]),
+                 *([] if use_rife else ["-r", _fr(tfps)]), *enc, str(seg)], job)
             segs.append(seg)
             done.add(ci)
             pc["n"] += 1

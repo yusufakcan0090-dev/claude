@@ -1,10 +1,16 @@
 {
-  "version": "1.16.7",
+  "version": "1.16.8",
   "date": "2026-11-28",
   "notes": [
-    "Program içi oynatıcı: bitince ▶ Oynat ile içeride oynar; kare kare ilerleme (← →), ¼x ½x yavaşlatma, Önce/Sonra karşılaştırma (B)"
+    "Dışa aktarma düzeltildi: FPS dosyaya standart değerle yazılıyor (89.9101 gibi küsurat bazı oynatıcılarda takılma yapıyordu)"
   ],
   "gecmis": [
+    {
+      "v": "1.16.8",
+      "notlar": [
+        "Dışa aktarma düzeltildi: FPS dosyaya standart değerle yazılıyor (89.9101 gibi küsurat bazı oynatıcılarda takılma yapıyordu)"
+      ]
+    },
     {
       "v": "1.16.7",
       "notlar": [
