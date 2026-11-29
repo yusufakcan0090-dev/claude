@@ -146,7 +146,10 @@ FACE_URLS = {"gfpgan": "https://huggingface.co/Neus/GFPGANv1.4/resolve/main/GFPG
              "yunet": "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"}
 CHUNK = 240  # bir seferde işlenen kare (disk dolmasın)
 OVERLAP = 6  # RIFE: parça sonuna eklenen kare (geçişte takılma olmasın)
-RIFE_V = 5  # ara kare yöntemi sürümü (değişince yarım işlerin parçaları yeniden yapılır)
+RIFE_V = 6  # ara kare yöntemi sürümü (değişince yarım işlerin parçaları yeniden yapılır)
+# ekran kartı belleği: RIFE bu boyuttan büyük karelerde belleği yetmeyince hata vermeden SİYAH kare üretiyor.
+# Çıktı bundan büyükse ara kareler önce küçük (kaynak) boyutta üretilir, sonra yapay zekâ hepsini birlikte büyütür.
+RIFE_MAX_PIX = 3840 * 2160  # 4K ve altı eskisi gibi (bu bilgisayarlarda çalışıyor); 8K gibi büyükler küçük boyut yöntemiyle
 RIFE_BATCH = 480  # RIFE bir seferde en fazla bu kadar kare üretir (disk dolmasın)
 
 
@@ -324,8 +327,13 @@ def _rife_chunk(job, tools, cur, work, X, QV, start, n, total, mult, height, sp,
                         cmd.append("-u")  # büyük karelerde hızlı harekette daha doğru
                     code, err = _run_watch(cmd, job, rout, want, lo, hi, msg, cwd=str(exe.parent))
                     if code == 0 and _count(rout) >= want - 1:
-                        break
+                        if not _rife_black(rout, rin, X, F, s1 - s0):
+                            break
+                        err = "ara kareler siyah çıktı (ekran kartı belleği yetmedi)"
+                        print("[kalite] RIFE siyah kare üretti:", model, file=sys.stderr, flush=True)
                 else:
+                    if "siyah" in err:
+                        raise RifeBlack(err)
                     raise RuntimeError("Akıcılaştırma (RIFE) başarısız: " + err[-250:])
                 done_work += want
                 for (j, q), outs in here.items():
@@ -338,6 +346,40 @@ def _rife_chunk(job, tools, cur, work, X, QV, start, n, total, mult, height, sp,
     for d in (rin, rout):
         shutil.rmtree(d, ignore_errors=True)
     return dout
+
+
+def _means(files):
+    """Karelerin ortalama parlaklığı (0-255), küçük kopyalardan."""
+    import numpy as np
+    out = []
+    for f in files:
+        p = subprocess.run([FFMPEG, "-v", "error", "-i", str(f), "-vf", "scale=32:32:flags=area,format=gray", "-f", "rawvideo", "-"],
+                           capture_output=True, creationflags=NO_WINDOW)
+        a = np.frombuffer(p.stdout, np.uint8)
+        out.append(float(a.mean()) if len(a) else -1.0)
+    return out
+
+
+def _rife_black(rout, rin, X, F, pairs):
+    """RIFE belleği yetmeyince hata vermeden siyah ara kare üretir: birkaç ara kareyi iki yanındaki gerçek karelerle karşılaştırır."""
+    try:
+        picks = sorted({0, pairs // 2, max(0, pairs - 1)})
+        for j in picks:
+            q = max(1, F // 2)
+            mid = rout / f"{j * F + q + 1:08d}.{X}"
+            a, b = rin / f"{j + 1:08d}.{X}", rin / f"{j + 2:08d}.{X}"
+            if not (mid.exists() and a.exists() and b.exists()):
+                continue
+            ma, mb, mm = _means([a, b, mid])
+            if min(ma, mb) > 24 and mm < 0.35 * min(ma, mb):
+                return True
+    except Exception:
+        pass
+    return False
+
+
+class RifeBlack(RuntimeError):
+    """RIFE ekran kartı belleği yetmediği için siyah kare üretti."""
 
 
 def _rife_tools(job, state):
@@ -1139,6 +1181,7 @@ def process(job, path, opts, resume=None):
         if use_ai and ai_tool(o)[0] != "realesrgan":
             ensure_tool(ai_tool(o)[0], job, 0.08, 0.09)
         g = int(o.get("ai_guc", 100))
+        rife_first = use_rife and use_ai and MW * MH > RIFE_MAX_PIX
         save_state(0.09)
         for ci, a in enumerate(chunks):
             n = min(CH, total_frames - a)
@@ -1148,59 +1191,83 @@ def process(job, path, opts, resume=None):
                 segs.append(seg)
                 _set(hi, f"Parça {ci + 1}/{len(chunks)} önceden bitmişti")
                 continue
-            pc["cur"] = job.active_time(t_start)
-            pc["t0"] = pc["t0"] if pc["t0"] is not None else pc["cur"]
-            pc["left"] = sum(1 for c in range(ci, len(chunks)) if c not in done)
-            span = lambda x, y: (lo + (hi - lo) * x, lo + (hi - lo) * y)  # noqa: E731
-            job.extra["parca"] = f"{ci + 1} / {len(chunks)}"
-            d_in, d_up, d_mid, d_fps = (work / x for x in ("in", "up", "mid", "fps"))
-            for d in (d_in, d_up, d_mid, d_fps):
-                shutil.rmtree(d, ignore_errors=True)
-                d.mkdir()
-            job.set(lo, "Kareler çıkarılıyor...")
-            # RIFE için parçanın sonuna sonraki parçadan birkaç kare eklenir: parça geçişlerinde takılma olmaz
-            ov = min(OVERLAP, total_frames - a - n) if use_rife else 0
-            _ff([FFMPEG, "-y", "-ss", f"{(f0 + a) / sfps:.4f}", "-i", str(path), "-frames:v", str(n + ov), "-vf", _vf([f"fps={_fr(sfps)}"] + src_fix(info) + pre_filters(o)),
-                 *QV, "-start_number", "1", str(d_in / f"%08d.{X}")], job)
-            got = _count(d_in) or n
-            ov = max(0, got - n) if use_rife else 0
-            n = min(n, got)
-            cur = d_in
-            if use_ai:
-                acmd, acwd = ai_cmd(o, d_in, d_up, X)
-                code, err = _run_watch(acmd, job, d_up, n, *span(.05, .5), "Yapay zekâ netleştiriyor...", cwd=acwd)
-                if code != 0 or _count(d_up) < n:
-                    raise RuntimeError("Yapay zekâ netleştirme başarısız: " + err[-250:])
-                cur = d_up
-            if use_face:
-                code, err = _run_lines(face_cmd(cur, o.get("yuz_guc", 70), o.get("yuz_model") or "gfpgan"), job, *span(.5, .7), "Yüzler netleştiriliyor...")
-                if code != 0:
-                    raise RuntimeError("Yüz netleştirme başarısız: " + err[-250:])
-            if use_ai and (g < 100 or use_rife):
-                if g < 100:
-                    _ff([FFMPEG, "-y", "-i", str(cur / f"%08d.{X}"), "-i", str(d_in / f"%08d.{X}"), "-filter_complex",
-                         f"[0]scale={MW}:{MH}:flags=lanczos,setsar=1[a];[1]scale={MW}:{MH}:flags=lanczos,setsar=1[b];[b][a]blend=all_mode=normal:all_opacity={g / 100:.2f}",
-                         *QV, str(d_mid / f"%08d.{X}")], job)
-                else:
-                    _ff([FFMPEG, "-y", "-i", str(cur / f"%08d.{X}"), "-vf", f"scale={MW}:{MH}:flags=lanczos", *QV, str(d_mid / f"%08d.{X}")], job)
-                cur = d_mid
-            rate = sfps
-            if use_rife:
-                hh = MH if use_ai else info["height"]
-                cur = _rife_chunk(job, rife_tools, cur, work, X, QV, a, n, n + ov, mult, hh, span(.7, .9),
-                                  f"Ara kareler üretiliyor ({tfps:g} FPS)...")
-                rate = out_fps or tfps
-            job.set(lo + (hi - lo) * .92, "Video yazılıyor...")
-            _ff([FFMPEG, "-y", "-framerate", _fr(rate), "-i", str(cur / f"%08d.{X}"), "-vf", _vf(post_filters(o, W, H) + ["scale=out_range=tv", "format=" + ("yuv420p10le" if "yuv420p10le" in enc else "yuv420p")]),
-                 *([] if use_rife else ["-r", _fr(tfps)]), *enc, str(seg)], job)
-            segs.append(seg)
-            done.add(ci)
-            pc["n"] += 1
-            pc["last"] = job.active_time(t_start)
-            save_state(hi)
-            for d in (d_in, d_up, d_mid, d_fps, work / "rin", work / "rout"):
-                shutil.rmtree(d, ignore_errors=True)
-            _check(job)
+            for _deneme in (0, 1):  # RIFE belleği yetmeyip siyah kare üretirse parça küçük boyut yöntemiyle yeniden yapılır
+                try:
+                    n = min(CH, total_frames - a)  # yeniden denemede baştan
+                    pc["cur"] = job.active_time(t_start)
+                    pc["t0"] = pc["t0"] if pc["t0"] is not None else pc["cur"]
+                    pc["left"] = sum(1 for c in range(ci, len(chunks)) if c not in done)
+                    span = lambda x, y: (lo + (hi - lo) * x, lo + (hi - lo) * y)  # noqa: E731
+                    job.extra["parca"] = f"{ci + 1} / {len(chunks)}"
+                    d_in, d_up, d_mid, d_fps = (work / x for x in ("in", "up", "mid", "fps"))
+                    for d in (d_in, d_up, d_mid, d_fps):
+                        shutil.rmtree(d, ignore_errors=True)
+                        d.mkdir()
+                    job.set(lo, "Kareler çıkarılıyor...")
+                    # RIFE için parçanın sonuna sonraki parçadan birkaç kare eklenir: parça geçişlerinde takılma olmaz
+                    ov = min(OVERLAP, total_frames - a - n) if use_rife else 0
+                    _ff([FFMPEG, "-y", "-ss", f"{(f0 + a) / sfps:.4f}", "-i", str(path), "-frames:v", str(n + ov), "-vf", _vf([f"fps={_fr(sfps)}"] + src_fix(info) + pre_filters(o)),
+                         *QV, "-start_number", "1", str(d_in / f"%08d.{X}")], job)
+                    got = _count(d_in) or n
+                    ov = max(0, got - n) if use_rife else 0
+                    n = min(n, got)
+                    cur = d_in
+                    rate = sfps
+                    if rife_first:  # büyük çıktı: ara kareler küçük boyutta üretilir (siyah kare olmasın), yapay zekâ hepsini büyütür
+                        if info["width"] * info["height"] > RIFE_MAX_PIX:  # kaynak da çok büyükse ara kare için küçültülür
+                            k_ = (RIFE_MAX_PIX / (info["width"] * info["height"])) ** 0.5
+                            _ff([FFMPEG, "-y", "-i", str(d_in / f"%08d.{X}"), "-vf", f"scale={int(info['width'] * k_) // 2 * 2}:{int(info['height'] * k_) // 2 * 2}:flags=lanczos",
+                                 *QV, str(d_mid / f"%08d.{X}")], job)
+                            shutil.rmtree(d_in, ignore_errors=True)
+                            d_mid.replace(d_in)
+                            d_mid.mkdir()
+                        cur = _rife_chunk(job, rife_tools, d_in, work, X, QV, a, n, n + ov, mult, info["height"], span(.03, .15),
+                                          f"Ara kareler üretiliyor ({tfps:g} FPS)...")
+                        rate = out_fps or tfps
+                        shutil.rmtree(d_in, ignore_errors=True)
+                        cur.replace(d_in)  # ara kareli dizi artık "kaynak": yapay zekâ ve karıştırma bunu kullanır
+                        cur = d_in
+                        n = _count(d_in)
+                    if use_ai:
+                        acmd, acwd = ai_cmd(o, d_in, d_up, X)
+                        code, err = _run_watch(acmd, job, d_up, n, *span(.05, .5), "Yapay zekâ netleştiriyor...", cwd=acwd)
+                        if code != 0 or _count(d_up) < n:
+                            raise RuntimeError("Yapay zekâ netleştirme başarısız: " + err[-250:])
+                        cur = d_up
+                    if use_face:
+                        code, err = _run_lines(face_cmd(cur, o.get("yuz_guc", 70), o.get("yuz_model") or "gfpgan"), job, *span(.5, .7), "Yüzler netleştiriliyor...")
+                        if code != 0:
+                            raise RuntimeError("Yüz netleştirme başarısız: " + err[-250:])
+                    if use_ai and (g < 100 or (use_rife and not rife_first)):
+                        if g < 100:
+                            _ff([FFMPEG, "-y", "-i", str(cur / f"%08d.{X}"), "-i", str(d_in / f"%08d.{X}"), "-filter_complex",
+                                 f"[0]scale={MW}:{MH}:flags=lanczos,setsar=1[a];[1]scale={MW}:{MH}:flags=lanczos,setsar=1[b];[b][a]blend=all_mode=normal:all_opacity={g / 100:.2f}",
+                                 *QV, str(d_mid / f"%08d.{X}")], job)
+                        else:
+                            _ff([FFMPEG, "-y", "-i", str(cur / f"%08d.{X}"), "-vf", f"scale={MW}:{MH}:flags=lanczos", *QV, str(d_mid / f"%08d.{X}")], job)
+                        cur = d_mid
+                    if use_rife and not rife_first:
+                        hh = MH if use_ai else info["height"]
+                        cur = _rife_chunk(job, rife_tools, cur, work, X, QV, a, n, n + ov, mult, hh, span(.7, .9),
+                                          f"Ara kareler üretiliyor ({tfps:g} FPS)...")
+                        rate = out_fps or tfps
+                    job.set(lo + (hi - lo) * .92, "Video yazılıyor...")
+                    _ff([FFMPEG, "-y", "-framerate", _fr(rate), "-i", str(cur / f"%08d.{X}"), "-vf", _vf(post_filters(o, W, H) + ["scale=out_range=tv", "format=" + ("yuv420p10le" if "yuv420p10le" in enc else "yuv420p")]),
+                         *([] if use_rife else ["-r", _fr(tfps)]), *enc, str(seg)], job)
+                    segs.append(seg)
+                    done.add(ci)
+                    pc["n"] += 1
+                    pc["last"] = job.active_time(t_start)
+                    save_state(hi)
+                    for d in (d_in, d_up, d_mid, d_fps, work / "rin", work / "rout"):
+                        shutil.rmtree(d, ignore_errors=True)
+                    _check(job)
+                    break
+                except RifeBlack:
+                    if rife_first:
+                        raise RuntimeError("Akıcılaştırma başarısız: ekran kartı belleği yetmedi. Büyütmeyi azaltmayı dene.")
+                    rife_first = True
+                    print("[kalite] RIFE siyah kare: küçük boyut yöntemine geçildi", file=sys.stderr, flush=True)
         lst = work / "liste.txt"
         lst.write_text("".join(f"file '{s.as_posix()}'\n" for s in segs), "utf-8")
         job.extra["parca"] = "Birleştiriliyor"

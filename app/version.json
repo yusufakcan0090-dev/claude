@@ -1,10 +1,18 @@
 {
-  "version": "1.16.18",
+  "version": "1.16.19",
   "date": "2026-11-29",
   "notes": [
-    "Kalite artırma bitince sonuç ekrandayken program artık kendi kendine güncellenip yeniden başlamıyor (sonuç kutusu kaybolmuyor)."
+    "8K gibi çok büyük çıktılarda FPS artırınca her ikinci karenin siyah çıkması düzeltildi (ekran kartı belleği yetmiyordu).",
+    "Ara kare siyah çıkarsa program bunu fark edip kendiliğinden güvenli yönteme geçiyor."
   ],
   "gecmis": [
+    {
+      "v": "1.16.19",
+      "notlar": [
+        "8K gibi çok büyük çıktılarda FPS artırınca her ikinci karenin siyah çıkması düzeltildi (ekran kartı belleği yetmiyordu).",
+        "Ara kare siyah çıkarsa program bunu fark edip kendiliğinden güvenli yönteme geçiyor."
+      ]
+    },
     {
       "v": "1.16.18",
       "notlar": [
