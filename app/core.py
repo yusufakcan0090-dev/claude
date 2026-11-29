@@ -168,25 +168,64 @@ def tr_lower(s):
 
 # ---------------------------------------------------------------- medya
 def probe(path):
+    """Video bilgisi. Genişlik/yükseklik ekranda göründüğü gibidir: telefonun "döndür" bilgisi ve kare olmayan
+    pikseller hesaba katılır. fps: değişken kare hızlı videolarda (telefon, OBS) ortalama hıza yakın sabit hız.
+    sar: piksel oranı (kare değilse), hdr: HDR video (renkler normale çevrilmeli)."""
     r = run([FFPROBE, "-v", "error", "-show_entries",
-             "format=duration:stream=codec_type,width,height,r_frame_rate",
+             "format=duration:stream=codec_type,width,height,r_frame_rate,avg_frame_rate,sample_aspect_ratio,color_transfer:"
+             "stream_tags=rotate:stream_side_data=rotation",
              "-of", "json", str(path)])
-    info = {"duration": 0.0, "width": 1920, "height": 1080, "fps": 30.0, "has_audio": False}
+    info = {"duration": 0.0, "width": 1920, "height": 1080, "fps": 30.0, "has_audio": False, "sar": None, "hdr": False}
+
+    def _rate(x):
+        num, _, den = (x or "").partition("/")
+        try:
+            return float(num) / float(den or 1)
+        except (ValueError, ZeroDivisionError):
+            return 0.0
     try:
         d = json.loads(r.stdout)
         info["duration"] = float(d.get("format", {}).get("duration") or 0)
         for st in d.get("streams", []):
-            if st.get("codec_type") == "video" and st.get("width"):
-                info["width"], info["height"] = int(st["width"]), int(st["height"])
-                num, _, den = (st.get("r_frame_rate") or "30/1").partition("/")
+            if st.get("codec_type") == "video" and st.get("width") and "width" not in info.get("_v", ""):
+                info["_v"] = "width"
+                w, h = int(st["width"]), int(st["height"])
+                sn, _, sd = (st.get("sample_aspect_ratio") or "1:1").partition(":")
                 try:
-                    info["fps"] = round(float(num) / float(den or 1), 3)
-                except Exception:
-                    pass
+                    sar = int(sn) / int(sd) if int(sn) > 0 and int(sd) > 0 else 1.0
+                except ValueError:
+                    sar = 1.0
+                if abs(sar - 1) > 0.01:  # kare olmayan piksel (eski DVD vb.): ekrandaki genişlik
+                    info["sar"] = f"{sn}/{sd}"
+                    w = max(2, int(round(w * sar / 2)) * 2)
+                rot = 0
+                for sd_ in st.get("side_data_list") or []:
+                    if "rotation" in sd_:
+                        try:
+                            rot = int(float(sd_["rotation"]))
+                        except (TypeError, ValueError):
+                            pass
+                if not rot:
+                    try:
+                        rot = int((st.get("tags") or {}).get("rotate") or 0)
+                    except ValueError:
+                        rot = 0
+                if abs(rot) % 180 == 90:  # telefon dik çekmiş: video ekranda dik oynar
+                    w, h = h, w
+                info["width"], info["height"] = w, h
+                rf, af = _rate(st.get("r_frame_rate")), _rate(st.get("avg_frame_rate"))
+                f = rf if rf > 0 else af
+                if af > 0 and rf > af * 1.25:  # değişken kare hızı: tepe değil ortalama hıza en yakın standart hız
+                    std = min((23.976, 24, 25, 29.97, 30, 48, 50, 59.94, 60, 90, 100, 120), key=lambda x: abs(x - af) / x)
+                    f = std if abs(std - af) / std < 0.1 else af
+                if f > 0:
+                    info["fps"] = round(f, 3)
+                info["hdr"] = (st.get("color_transfer") or "") in ("smpte2084", "arib-std-b67")
             if st.get("codec_type") == "audio":
                 info["has_audio"] = True
     except Exception:
         pass
+    info.pop("_v", None)
     return info
 
 

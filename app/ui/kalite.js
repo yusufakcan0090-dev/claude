@@ -27,7 +27,8 @@
   Q.load = async (path, opts, quiet) => {
     try {
       const r = await KS.api('/api/kalite/info?path=' + encodeURIComponent(path));
-      Q.src = r; Q.opts = Object.assign({}, DEF, r.opts, opts || {}, opts ? {} : { bas: 0, bit: 0 }); delete Q.opts.yavas; delete Q.opts.yavas_ses;  // ağır çekim ayarı Kalite'ye taşınmasın
+      if (Q.done && Q.done.src !== r.path) { Q.done = null; const jb = $('#kqJob'); if (jb) jb.dataset.mode = ''; }  // başka dosya açıldı: önceki sonucun kutusu kalmasın
+      Q.stopPlay(); Q.src = r; Q.opts = Object.assign({}, DEF, r.opts, opts || {}, opts ? {} : { bas: 0, bit: 0 }); delete Q.opts.yavas; delete Q.opts.yavas_ses;  // ağır çekim ayarı Kalite'ye taşınmasın
       $('#page-kalite').classList.toggle('kq-photo', !!r.image);
       $('#kqName').textContent = r.image ? `${r.name} · ${r.width}×${r.height} · Fotoğraf` : `${r.name} · ${r.width}×${r.height} · ${Math.round(r.fps)} FPS · ${fmt(r.duration)}`;
       Q.playBtn();

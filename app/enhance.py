@@ -587,6 +587,31 @@ def target_size(w, h, hedef, o=None):
     return nw - nw % 2, nh - nh % 2
 
 
+_ZSCALE = None
+
+
+def _has_zscale():
+    global _ZSCALE
+    if _ZSCALE is None:
+        try:
+            _ZSCALE = " zscale " in (run([FFMPEG, "-hide_banner", "-filters"]).stdout or "")
+        except Exception:
+            _ZSCALE = False
+    return _ZSCALE
+
+
+def src_fix(info):
+    """Kaynağı düzeltir: kare olmayan pikseller kare yapılır, HDR (iPhone vb.) normal renge çevrilir (soluk çıkmasın).
+    Telefonun "döndür" bilgisini FFmpeg kendisi uygular."""
+    f = []
+    if info.get("sar"):
+        f.append("scale=trunc(iw*sar/2)*2:ih,setsar=1")
+    if info.get("hdr") and _has_zscale():
+        f.append("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=mobius:desat=0,"
+                 "zscale=t=bt709:m=bt709:r=tv,format=yuv444p")
+    return f
+
+
 def pre_filters(o):
     f = []
     if o.get("_img") and o.get("model") == "anime_pro" and o.get("model") != "klasik":
@@ -742,7 +767,7 @@ def preview(path, t, opts, final=None):
     o = settings(opts)
     info = probe(path)
     W, H = out_size(info["width"], info["height"], o)
-    key = hashlib.md5(json.dumps([str(path), round(float(t), 2), o, W, H, Path(path).stat().st_mtime, "8bit"], sort_keys=True).encode()).hexdigest()[:16]
+    key = hashlib.md5(json.dumps([str(path), round(float(t), 2), o, W, H, Path(path).stat().st_mtime, "8bit", "v2"], sort_keys=True).encode()).hexdigest()[:16]
     d = CACHE / "kalite" / key
     before, after = d / "once.jpg", d / "sonra.jpg"
     MW, MH = target_size(info["width"], info["height"], o["hedef"], o)
@@ -754,7 +779,7 @@ def preview(path, t, opts, final=None):
     d.mkdir(parents=True, exist_ok=True)
     raw = d / "kare.png"
     seek = [] if is_image(path) else ["-ss", f"{float(t):.3f}"]
-    r = run([FFMPEG, "-y", *seek, "-i", str(path), "-frames:v", "1", "-pix_fmt", "rgb24", str(raw)])
+    r = run([FFMPEG, "-y", *seek, "-i", str(path), "-frames:v", "1", "-vf", _vf(src_fix(info)), "-pix_fmt", "rgb24", str(raw)])
     if not raw.exists():
         raise RuntimeError("Kare alınamadı: " + (r.stderr or "")[-200:])
     if not final:
@@ -1025,7 +1050,7 @@ def process(job, path, opts, resume=None):
     if o.get("codec") != "h265" and (W > 4096 or H > 2304):
         o["codec"] = "h265"
     if (use_ai != state.get("use_ai", use_ai) or use_face != state.get("use_face", use_face) or use_rife != state.get("use_rife", use_rife)
-            or (use_rife and state.get("rife_v", 1 if state else RIFE_V) != RIFE_V) or o["codec"] != state.get("codec", ((state.get("opts") or {}).get("codec") or "h264") if state else o["codec"])):
+            or (use_rife and state.get("rife_v", 1 if state else RIFE_V) != RIFE_V) or list(state.get("wh") or [W, H]) != [W, H] or o["codec"] != state.get("codec", ((state.get("opts") or {}).get("codec") or "h264") if state else o["codec"])):
         done = set()  # araçlar / biçim değiştiyse parçalar uyumsuz olur (eski hatalı parçalar da yeniden yapılır)
 
     chunk_size = {"v": state.get("chunk")}
@@ -1034,7 +1059,7 @@ def process(job, path, opts, resume=None):
         try:
             (work / "durum.json").write_text(json.dumps({"path": str(path), "opts": opts, "done": sorted(done), "total": total_chunks, "chunk": chunk_size["v"],
                                                          "progress": round(progress, 4), "use_ai": use_ai, "use_face": use_face,
-                                                         "use_rife": use_rife, "rife_v": RIFE_V, "codec": o["codec"],
+                                                         "use_rife": use_rife, "rife_v": RIFE_V, "codec": o["codec"], "wh": [W, H],
                                                          "rife_model": rife_tools[0][1] if rife_tools else None}), "utf-8")
         except Exception:
             pass
@@ -1082,7 +1107,7 @@ def process(job, path, opts, resume=None):
         # yapay zekâ, yüz ve RIFE yoksa: tek geçişte bitir (hızlı)
         if not use_ai and not use_rife and not use_face:
             save_state(0)
-            vf = pre_filters(o) + post_filters(o, W, H)
+            vf = src_fix(info) + pre_filters(o) + post_filters(o, W, H)
             if mult > 1.01:
                 vf.append(f"minterpolate=fps={_fr(tfps)}:mi_mode=mci:mc_mode=aobmc:vsbmc=1")
                 if out_fps:
@@ -1135,7 +1160,7 @@ def process(job, path, opts, resume=None):
             job.set(lo, "Kareler çıkarılıyor...")
             # RIFE için parçanın sonuna sonraki parçadan birkaç kare eklenir: parça geçişlerinde takılma olmaz
             ov = min(OVERLAP, total_frames - a - n) if use_rife else 0
-            _ff([FFMPEG, "-y", "-ss", f"{(f0 + a) / sfps:.4f}", "-i", str(path), "-frames:v", str(n + ov), "-vf", _vf(pre_filters(o)),
+            _ff([FFMPEG, "-y", "-ss", f"{(f0 + a) / sfps:.4f}", "-i", str(path), "-frames:v", str(n + ov), "-vf", _vf([f"fps={_fr(sfps)}"] + src_fix(info) + pre_filters(o)),
                  *QV, "-start_number", "1", str(d_in / f"%08d.{X}")], job)
             got = _count(d_in) or n
             ov = max(0, got - n) if use_rife else 0

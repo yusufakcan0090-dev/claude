@@ -326,14 +326,15 @@ def api_oynat_cmp():
     # her taraf en fazla 1920x2160 (yan yana 4K'yı geçmez, her ekran kartı akıcı çözer)
     k = min(1.0, 1920 / W, 2160 / H)
     w, h = max(2, int(W * k) // 2 * 2), max(2, int(H * k) // 2 * 2)
-    key = hashlib.md5(f"{a}|{Path(a).stat().st_mtime}|{b}|{Path(b).stat().st_mtime}|{off:.3f}|v1".encode()).hexdigest()[:16]
+    key = hashlib.md5(f"{a}|{Path(a).stat().st_mtime}|{b}|{Path(b).stat().st_mtime}|{off:.3f}|v2".encode()).hexdigest()[:16]
     d = CACHE / "oynat"
     d.mkdir(parents=True, exist_ok=True)
     out = d / f"cmp_{key}.mp4"
     with _OYNAT_LOCK:
         if not out.exists():
             tmp = d / f"cmp_{key}.part.mp4"
-            fc = (f"[1:v]fps={fr},scale={w}:{h}:flags=bicubic,setsar=1,format=yuv420p[o];"
+            fix = ",".join(enhance.src_fix(probe(b)))  # HDR / kare olmayan piksel: orijinal de doğru renkte görünsün
+            fc = (f"[1:v]{fix + ',' if fix else ''}fps={fr},scale={w}:{h}:flags=bicubic,setsar=1,format=yuv420p[o];"
                   f"[0:v]scale={w}:{h}:flags=bicubic,setsar=1,format=yuv420p[s];[o][s]hstack=inputs=2:shortest=1[v]")
             cmd = [FFMPEG, "-y", "-i", a, "-ss", f"{off:.3f}"] + (["-t", f"{dur + 0.5:.3f}"] if dur > 0 else []) + ["-i", b,
                    "-filter_complex", fc, "-map", "[v]", "-map", "0:a:0?", "-c:v", "libx264", "-preset", "veryfast", "-crf", "16",
@@ -513,7 +514,7 @@ def donustur_info(path):
     p = Path(path)
     if not p.exists():
         return {"path": str(path), "name": p.name, "error": "Dosya bulunamadı"}
-    kind = "image" if convert.is_image(p) else (file_kind(p) or "video")
+    kind = "video" if p.suffix.lower() == ".gif" else "image" if convert.is_image(p) else (file_kind(p) or "video")  # GIF: hareketli, MP4'e çevrilebilir
     i = convert.streams(p)
     return {"path": str(p), "name": p.name, "kind": kind, "size": p.stat().st_size, "dur": i["dur"],
             "w": i["w"], "h": i["h"], "v": i["v"], "a": i["a"]}

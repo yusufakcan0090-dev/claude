@@ -166,9 +166,10 @@ def job_convert(job, files, fmt, o):
         name = Path(src).name
         job.extra = {"parca": f"{i + 1} / {n}", "dosya": name}
         try:
-            if is_image(src) and FORMATS[fmt][1] != "image" and fmt != "gif":
+            gif = Path(src).suffix.lower() == ".gif"  # hareketli GIF video gibi çevrilir (GIF -> MP4)
+            if is_image(src) and not gif and FORMATS[fmt][1] != "image" and fmt != "gif":
                 raise RuntimeError("Fotoğraf bu biçime çevrilemez (fotoğraf biçimi seç)")
-            if not is_image(src) and FORMATS[fmt][1] == "image":
+            if (not is_image(src) or gif) and FORMATS[fmt][1] == "image" and not (gif and fmt in ("png", "jpg", "webp", "bmp", "tiff", "ico")):
                 raise RuntimeError("Video fotoğraf biçimine çevrilemez")
             info = streams(src)
             dst = out_path(src, ext, o)
