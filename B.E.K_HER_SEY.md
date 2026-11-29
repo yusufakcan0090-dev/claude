@@ -1,7 +1,7 @@
 # B.E.K: Uygulamanın her şeyi
 
 **B.E.K** = **B**ul · **E**ditle · **K**aliteyi artır (eski adı: Kesit Stüdyosu)
-Sürüm: **1.16.15** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
+Sürüm: **1.16.16** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
 
 ---
 
@@ -162,6 +162,7 @@ app/
 
 ## 9. Sürüm geçmişi (özet)
 - **1.12.x:** Görev çubuğu simgesi (AppUserModelID); B.E.K adı ve "bek" logosu, BEK_Kurulum.exe; serbest büyütme (1x–4x/Özel); süper örnekleme; 4 modele inen sade model kartları; hazır ayarlar kaldırıldı; bölüm bölüm sıfırlama; canlı sıcaklık; işler sol menüde halka; FPS düşürme ve dosya adı düzeltmeleri; masaüstü simgesi yenileme
+- **1.16.16:** preview(): kare.png ve on.png -pix_fmt rgb24 (10 bit kaynakta rgb48 PNG çıkıyordu, Real-ESRGAN/ncnn bozuk pembe ızgaralı çıktı veriyordu; video yolu JPG olduğu için etkilenmiyordu). Önizleme anahtarına "8bit" eklendi, bozuk önbellek kullanılmaz
 - **1.16.15:** Önce/sonra oynatma tek video: /api/oynat_cmp orijinal+sonucu hstack eder (her yarı ≤1920x2160, sonuç FPS'i), arayüz #kqCnv canvas'ta çizgiye göre çizer; iki video senkronu (vidB, hız oynatma) kaldırıldı. Sonda durur, başa sarmaz; ▶ sondaysa baştan oynatır
 - **1.16.14:** Önizleme hazırlanırken ▶ iptal etmez (bilgi verir); iptal #kqLoadX "Vazgeç" ya da Esc. Sunucu _KLIP_IS: aynı anahtarla süren iş varsa ona bağlanır. Başka sayfadayken biterse otomatik oynamaz, bildirir
 - **1.16.13:** Önizleme videosu: POST /api/kalite/klip {path,t,opts,sure 1-30} -> "onizleme" işi (enhance.process, opts._out_dir=CACHE/klip/<md5>, yarım iş sayılmaz, son 20 saklanır; hazırsa ready). Arayüz: #kqKlipS süre seçici (localStorage bek_klip_sure), ▶ işi başlatır/tekrar basınca iptal, bitince karşılaştırmalı oynar; Q.lastKlip aynı ayar+aralıkta yeniden kullanılır. Q.syncStart: iki video duraklatılıp aynı kareye sarılır (seeked bekler) sonra birlikte başlar (başlangıç, devam, döngü)
@@ -213,7 +214,7 @@ app/
 
 ```
 B.E.K projesine devam ediyoruz. Bana "çarım 👑" diye hitap et, Türkçe ve kısa konuş.
-Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.15.
+Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.16.
 Güncelleme: app/version.json sürüm+not → bash kur/derle.sh → commit → git push origin HEAD:kesit-studyosu (programlar kendisi günceller).
 Bilgisayarımdaki klasöre (C:\Users\yusuf\Desktop\KesitStudyosu) dosya yazma; sadece okuyabilirsin.
 Dosya yapısı ve özellikler için depodaki B.E.K_HER_SEY.md'yi oku.

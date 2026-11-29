@@ -1,11 +1,16 @@
 {
-  "version": "1.16.15",
+  "version": "1.16.16",
   "date": "2026-11-29",
   "notes": [
-    "Önce/sonra oynatma artık tek videoda: iki taraf hiç kaymıyor, gidip gelmiyor.",
-    "Video sonda duruyor, kendi kendine başa sarmıyor."
+    "10 bitlik videolarda önizlemedeki pembe/bozuk görüntü düzeltildi (yapay zekâya 8 bit kare veriliyor)."
   ],
   "gecmis": [
+    {
+      "v": "1.16.16",
+      "notlar": [
+        "10 bitlik videolarda önizlemedeki pembe/bozuk görüntü düzeltildi (yapay zekâya 8 bit kare veriliyor)."
+      ]
+    },
     {
       "v": "1.16.15",
       "notlar": [

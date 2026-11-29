@@ -742,7 +742,7 @@ def preview(path, t, opts, final=None):
     o = settings(opts)
     info = probe(path)
     W, H = out_size(info["width"], info["height"], o)
-    key = hashlib.md5(json.dumps([str(path), round(float(t), 2), o, W, H, Path(path).stat().st_mtime], sort_keys=True).encode()).hexdigest()[:16]
+    key = hashlib.md5(json.dumps([str(path), round(float(t), 2), o, W, H, Path(path).stat().st_mtime, "8bit"], sort_keys=True).encode()).hexdigest()[:16]
     d = CACHE / "kalite" / key
     before, after = d / "once.jpg", d / "sonra.jpg"
     MW, MH = target_size(info["width"], info["height"], o["hedef"], o)
@@ -754,13 +754,14 @@ def preview(path, t, opts, final=None):
     d.mkdir(parents=True, exist_ok=True)
     raw = d / "kare.png"
     seek = [] if is_image(path) else ["-ss", f"{float(t):.3f}"]
-    r = run([FFMPEG, "-y", *seek, "-i", str(path), "-frames:v", "1", str(raw)])
+    r = run([FFMPEG, "-y", *seek, "-i", str(path), "-frames:v", "1", "-pix_fmt", "rgb24", str(raw)])
     if not raw.exists():
         raise RuntimeError("Kare alınamadı: " + (r.stderr or "")[-200:])
     if not final:
         run([FFMPEG, "-y", "-i", str(raw), "-vf", _vf(post_filters({"bicim": o.get("bicim")}, W, H)).replace("lanczos", "bicubic"), "-q:v", "2", str(before)])
     pre = d / "on.png"
-    run([FFMPEG, "-y", "-i", str(raw), "-vf", _vf(pre_filters(o)), str(pre)])
+    # 8 bit şart: 10 bitlik videodan çıkan 16 bitlik PNG'yi yapay zekâ araçları yanlış okur (pembe/bozuk görüntü)
+    run([FFMPEG, "-y", "-i", str(raw), "-vf", _vf(pre_filters(o)), "-pix_fmt", "rgb24", str(pre)])
     src = pre
     used_ai = False
     if o["model"] != "klasik" and ai_works():
