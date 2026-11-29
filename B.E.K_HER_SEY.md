@@ -1,7 +1,7 @@
 # B.E.K: Uygulamanın her şeyi
 
 **B.E.K** = **B**ul · **E**ditle · **K**aliteyi artır (eski adı: Kesit Stüdyosu)
-Sürüm: **1.16.8** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
+Sürüm: **1.16.9** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
 
 ---
 
@@ -162,6 +162,7 @@ app/
 
 ## 9. Sürüm geçmişi (özet)
 - **1.12.x:** Görev çubuğu simgesi (AppUserModelID); B.E.K adı ve "bek" logosu, BEK_Kurulum.exe; serbest büyütme (1x–4x/Özel); süper örnekleme; 4 modele inen sade model kartları; hazır ayarlar kaldırıldı; bölüm bölüm sıfırlama; canlı sıcaklık; işler sol menüde halka; FPS düşürme ve dosya adı düzeltmeleri; masaüstü simgesi yenileme
+- **1.16.9:** Kalite başlığında #kqPlay (Q.playBtn): dosya açıkken "▶ Oynat", iş bitince "▶ Sonucu oynat" (KS.player, önce/sonra)
 - **1.16.8:** _fr(): FPS ffmpeg'e tam kesir (90000/1001) verilir -> mp4 time_base 1/90000, kare süresi 1001 (eskiden -framerate 89.9101 -> time_base 1/899101; Topaz 90/1 1/11520). -framerate, -r, minterpolate, fps filtreleri
 - **1.16.7:** KS.player(path, src): program içi oynatıcı (/media/kalite_src ile), kare adımı 1/fps, hız, döngü, Önce/Sonra (B, zamanı korur), Esc; açılamazsa /api/play ile dışarıda açar. Kalite sonuçlarına "src" eklendi
 - **1.16.6:** FPS Topaz (chf-3) ile ölçülerek eşlendi: DUP=0 (tekrar atlama yok, her kare çifti ara kare, birebir duruşlar duruş), CUT_HARD .36 / CUT_MIN .10 (sahne değişimi kararı 102 geçişin 101inde Topaz ile aynı). Duruş/hareket deseni uyumu %81 -> %99. RIFE_V=5
@@ -206,7 +207,7 @@ app/
 
 ```
 B.E.K projesine devam ediyoruz. Bana "çarım 👑" diye hitap et, Türkçe ve kısa konuş.
-Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.8.
+Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.9.
 Güncelleme: app/version.json sürüm+not → bash kur/derle.sh → commit → git push origin HEAD:kesit-studyosu (programlar kendisi günceller).
 Bilgisayarımdaki klasöre (C:\Users\yusuf\Desktop\KesitStudyosu) dosya yazma; sadece okuyabilirsin.
 Dosya yapısı ve özellikler için depodaki B.E.K_HER_SEY.md'yi oku.

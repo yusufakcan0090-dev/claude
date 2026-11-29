@@ -30,6 +30,7 @@
       Q.src = r; Q.opts = Object.assign({}, DEF, r.opts, opts || {}, opts ? {} : { bas: 0, bit: 0 }); delete Q.opts.yavas; delete Q.opts.yavas_ses;  // ağır çekim ayarı Kalite'ye taşınmasın
       $('#page-kalite').classList.toggle('kq-photo', !!r.image);
       $('#kqName').textContent = r.image ? `${r.name} · ${r.width}×${r.height} · Fotoğraf` : `${r.name} · ${r.width}×${r.height} · ${Math.round(r.fps)} FPS · ${fmt(r.duration)}`;
+      Q.playBtn();
       const t = $('#kqT'); t.max = Math.max(.1, r.duration - .05).toFixed(2); t.value = Math.min(r.duration / 3, r.duration).toFixed(2); KS.paintRange(t);
       $('#kqDur').textContent = fmt(r.duration);
       $('#kqEmpty').hidden = true;
@@ -43,6 +44,9 @@
     if (Q._restored || Q.src) return; Q._restored = true;
     const s = (KS.state.settings || {}).kalite_son; if (s && s.path) Q.load(s.path, s.opts, true);
   };
+  // ▶ Oynat: iş bittiyse sonucu (orijinalle karşılaştırmalı), yoksa açık dosyayı oynatır
+  $('#kqPlay').onclick = () => { if (Q.done && Q.done.path) KS.player(Q.done.path, Q.done.src || (Q.src && Q.src.path)); else if (Q.src) KS.player(Q.src.path); };
+  Q.playBtn = () => { const b = $('#kqPlay'); if (!b) return; b.hidden = !(Q.src || (Q.done && Q.done.path)); b.textContent = Q.done && Q.done.path ? '▶ Sonucu oynat' : '▶ Oynat'; };
   $('#kqPick').onclick = async () => { try { const f = await KS.api('/api/pick_any', {}); if (f && f.path) { if (f.kind && f.kind !== 'video' && f.kind !== 'image') return KS.toast('Bir video ya da fotoğraf seç', 'err'); Q.load(f.path); } } catch (e) { KS.toast(KS.esc(e.message), 'err'); } };
 
   /* --- ayarlar --- */
@@ -330,7 +334,7 @@
           <button class="btn ghost sm" id="kqDOk">Tamam</button></div>`;
         $('#kqDShow', box).onclick = () => KS.api('/api/reveal', { path: res.path });
         $('#kqDAdd', box).onclick = () => KS.player(res.path, res.src || (Q.src && Q.src.path));
-        $('#kqDOk', box).onclick = () => { Q.done = null; Q.status(); };
+        $('#kqDOk', box).onclick = () => { Q.done = null; Q.status(); Q.playBtn(); };
       }
       return;
     }
@@ -385,7 +389,7 @@
   KS.hooks.jobDone.push(j => {
     if (j.kind !== 'kalite' || j.status !== 'bitti' || !j.result) return;
     const res = j.result;
-    Q.done = res; Q.status();
+    Q.done = res; Q.status(); Q.playBtn();
     if (KS.page === 'kalite') return;
     KS.toast(`Kalite artırıldı: <b>${KS.esc(res.name)}</b>`, 'ok', [
       { label: 'Klasörde göster', fn: () => KS.api('/api/reveal', { path: res.path }) },
