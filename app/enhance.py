@@ -146,7 +146,7 @@ FACE_URLS = {"gfpgan": "https://huggingface.co/Neus/GFPGANv1.4/resolve/main/GFPG
              "yunet": "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"}
 CHUNK = 240  # bir seferde işlenen kare (disk dolmasın)
 OVERLAP = 6  # RIFE: parça sonuna eklenen kare (geçişte takılma olmasın)
-RIFE_V = 3  # ara kare yöntemi sürümü (değişince yarım işlerin parçaları yeniden yapılır)
+RIFE_V = 4  # ara kare yöntemi sürümü (değişince yarım işlerin parçaları yeniden yapılır)
 RIFE_BATCH = 480  # RIFE bir seferde en fazla bu kadar kare üretir (disk dolmasın)
 
 
@@ -164,7 +164,7 @@ def _frame_diffs(d, X, count):
     return (df + [1.0] * count)[:count - 1], a
 
 
-DUP, CUT_HARD, CUT_MIN = 0.0035, 0.30, 0.10
+DUP, CUT_HARD, CUT_MIN = 0.0035, 0.12, 0.05  # 0.12 üstü: başka çizime sert geçiş (eritilmez)
 
 
 def rife_plan(diffs, total, n, start, mult, small=None):
@@ -246,10 +246,12 @@ def rife_steps(mult, g):
     def err(c):  # en kötü zaman hatası, çıkış karesi cinsinden
         n = p * g
         return max(abs(m * c / n - math.floor(m * c / n + .5)) for m in range(min(n, 400))) * g * mult / c
-    for c in range(max(2, math.ceil(mult * g - 1e-6)), 17):
-        if err(c) < .25:
+    lo = max(2, math.ceil(mult * g - 1e-6))  # çıkış karesinden az bölme olursa aynı kare iki kez çıkar
+    cs = list(range(lo, max(17, min(64, lo * 6)) + 1))
+    for c in cs:  # tam zamanlı (hatasız) en küçük bölme
+        if err(c) < .02:
             return c
-    return 16
+    return min(cs, key=lambda c: (round(err(c), 3), c))  # olmazsa en az hatalı
 
 
 def _rife_chunk(job, tools, cur, work, X, QV, start, n, total, mult, height, sp, msg):
@@ -694,7 +696,7 @@ def encoder_args(o):
     if o.get("kalite") == "ust":  # en üst düzey: çok düşük sıkıştırma, yavaş ve özenli kodlama
         crf264, crf265, pre = 11, 12, "slow"
     else:
-        q = {"yuksek": 15, "normal": 19, "kucuk": 24}.get(o.get("kalite") or "yuksek", 15)
+        q = {"yuksek": 14, "normal": 19, "kucuk": 24}.get(o.get("kalite") or "yuksek", 14)
         crf264, crf265, pre = q, q + 2, "medium"
     if o.get("crf_ozel"):  # serbest ayar: sıkıştırmayı kullanıcı seçer
         c = max(0, min(40, int(o.get("crf") or 16)))
@@ -958,6 +960,9 @@ def process(job, path, opts, resume=None):
     path = Path(path)
     info = probe(path)
     full, sfps = float(info["duration"] or 0), float(info["fps"] or 30)
+    for ntsc in (24000 / 1001, 30000 / 1001, 60000 / 1001, 120000 / 1001):  # 29.97 gibi kesirli FPS'in tam değeri
+        if abs(sfps - ntsc) < 0.005:
+            sfps = ntsc
     if full <= 0:
         raise RuntimeError("Video süresi okunamadı")
     t0 = max(0.0, min(float(o.get("bas") or 0), full - 0.2))
@@ -972,6 +977,15 @@ def process(job, path, opts, resume=None):
         out_fps = tfps  # izlenen FPS aynı kalır, araya k kat kare girer
         tfps = tfps * yavas
     mult = max(1.0, tfps / sfps)
+    # 29.97 -> 90 gibi küsuratlı oranlar tam orana (3x = 89.91) yuvarlanır: ara kareler tam zamanına düşer,
+    # yoksa adımlar eşit olmaz (0.4/0.2/0.4) ve akan harekette mikro takılma görünür
+    from fractions import Fraction
+    _r = Fraction(mult).limit_denominator(8)
+    if mult > 1.0001 and abs(float(_r) - mult) / mult < 0.006:
+        mult = float(_r)
+        tfps = sfps * mult
+        if yavas > 1:
+            out_fps = tfps / yavas
     use_ai = o["model"] != "klasik"
     if use_ai and not ai_works(job):
         use_ai = False
@@ -1080,7 +1094,7 @@ def process(job, path, opts, resume=None):
         total_frames = max(1, int(dur * sfps))
         # kayıpsız modda ara kareler PNG (hiç kalite kaybı yok); disk dolmasın diye parçalar daha küçük
         X = "png" if o.get("kayipsiz") else "jpg"
-        QV = [] if X == "png" else ["-q:v", "2"]
+        QV = [] if X == "png" else ["-q:v", "1", "-qmin", "1", "-pix_fmt", "yuvj444p"]  # ara kareler: en yüksek kalite, tam renk (4:4:4)
         CH = int(state.get("chunk") or (60 if X == "png" else CHUNK))
         chunk_size["v"] = CH
         chunks = list(range(0, total_frames, CH))

@@ -1,10 +1,20 @@
 {
-  "version": "1.16.3",
+  "version": "1.16.4",
   "date": "2026-11-28",
   "notes": [
-    "FPS: sallama/titreme efektli videolarda (AE edit) oluşan takılma düzeltildi"
+    "FPS takılması kökten düzeltildi: ara kareler artık tam zamanına düşüyor (29.97 → 89.91 gibi tam katlar)",
+    "Sert sahne geçişlerinde iki farklı görüntü artık birbirine erimiyor",
+    "Kalite kaybı azaltıldı: ara kareler tam renkli ve en yüksek kalitede işleniyor, çıktı kalitesi bir kademe yükseldi"
   ],
   "gecmis": [
+    {
+      "v": "1.16.4",
+      "notlar": [
+        "FPS takılması kökten düzeltildi: ara kareler artık tam zamanına düşüyor (29.97 → 89.91 gibi tam katlar)",
+        "Sert sahne geçişlerinde iki farklı görüntü artık birbirine erimiyor",
+        "Kalite kaybı azaltıldı: ara kareler tam renkli ve en yüksek kalitede işleniyor, çıktı kalitesi bir kademe yükseldi"
+      ]
+    },
     {
       "v": "1.16.3",
       "notlar": [

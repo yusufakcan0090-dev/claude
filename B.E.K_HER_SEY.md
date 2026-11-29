@@ -1,7 +1,7 @@
 # B.E.K: Uygulamanın her şeyi
 
 **B.E.K** = **B**ul · **E**ditle · **K**aliteyi artır (eski adı: Kesit Stüdyosu)
-Sürüm: **1.16.3** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
+Sürüm: **1.16.4** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
 
 ---
 
@@ -162,6 +162,7 @@ app/
 
 ## 9. Sürüm geçmişi (özet)
 - **1.12.x:** Görev çubuğu simgesi (AppUserModelID); B.E.K adı ve "bek" logosu, BEK_Kurulum.exe; serbest büyütme (1x–4x/Özel); süper örnekleme; 4 modele inen sade model kartları; hazır ayarlar kaldırıldı; bölüm bölüm sıfırlama; canlı sıcaklık; işler sol menüde halka; FPS düşürme ve dosya adı düzeltmeleri; masaüstü simgesi yenileme
+- **1.16.4:** FPS: NTSC kaynak FPS tam değeri (30000/1001 vb.); oran limit_denominator(8) ile %0.6 içinde tam orana yuvarlanır (29.97->90 = 3x, 89.91 FPS; ağır çekimde out_fps=tfps/yavas). rife_steps: hatasız (err<.02) en küçük bölme, aralık lo..max(17,min(64,lo*6)); eskiden .25 hata kabul ediliyordu (0.4/0.2/0.4 adım = mikro takılma) ve yüksek katlarda F<gereken -> tekrar kare. CUT_HARD .30->.12, CUT_MIN .10->.05 (farklı çizime sert geçişler eritilmez). Ara JPG: q1 + yuvj444p. yuksek CRF 15->14 (h265 16). RIFE_V=4
 - **1.16.3:** rife_plan: salınım (A,A,B,B,A: çapa j ile j+2 aynı, j+1 farklı) bölgelerinde tekrar atlama yok, her kare çapa (sallama efekti 3 kareye yayılıp takılıyordu; Comp 1.mov 29.97→90 ile doğrulandı). Anime 2'şer/3'er yumuşatma aynı
 - **1.16.2:** Kalite seçimleri kart görünümü: kq-seg2 = ayrı kart + radyo; 3+ sütunda kq-narrow (radyo yok, ortalı); alt yazısız seçimler ve model kartları da aynı yumuşak seçili stil
 - **1.16.1:** Önizleme önbelleği ai.txt ile "yapay zekâ kullanıldı mı" bilgisini saklar (eskiden önbellekten gelince _AI_OK None olduğu için yanlışlıkla "çalışmadı" yazıyordu)
@@ -201,7 +202,7 @@ app/
 
 ```
 B.E.K projesine devam ediyoruz. Bana "çarım 👑" diye hitap et, Türkçe ve kısa konuş.
-Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.3.
+Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.4.
 Güncelleme: app/version.json sürüm+not → bash kur/derle.sh → commit → git push origin HEAD:kesit-studyosu (programlar kendisi günceller).
 Bilgisayarımdaki klasöre (C:\Users\yusuf\Desktop\KesitStudyosu) dosya yazma; sadece okuyabilirsin.
 Dosya yapısı ve özellikler için depodaki B.E.K_HER_SEY.md'yi oku.
