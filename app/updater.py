@@ -72,7 +72,12 @@ def check(force=False):
     try:
         remote = _remote_version()
         res["latest"] = remote.get("version")
+        # sadece kullanıcının sürümünden sonra gelenler (eski notlar tekrar görünmesin)
+        g = [x for x in (remote.get("gecmis") or []) if _vt(x.get("v")) > _vt(cur.get("version"))]
         res["notes"] = remote.get("notes") or []
+        if g:
+            res["surumler"] = [{"v": x["v"], "notlar": x.get("notlar") or []} for x in g[:15]]
+            res["notes"] = [n for x in g for n in (x.get("notlar") or [])]
         res["available"] = _vt(remote.get("version")) > _vt(cur.get("version"))
     except Exception as e:
         res["error"] = str(e)

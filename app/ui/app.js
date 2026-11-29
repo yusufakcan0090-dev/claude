@@ -417,8 +417,8 @@ KS.checkUpdate = async (force, manual) => {
 };
 KS.updateDialog = () => {
   const u = KS.state.update || {};
-  const md = KS.modal(`<h2>✨ Yeni sürüm: v${KS.esc(u.latest)}</h2><p class="msub">Şu an v${KS.esc(u.current)} kullanıyorsun. Projelerin ve ayarların korunur.</p>
-    <div class="notes">${(u.notes || []).map(n => `<div>${KS.esc(n)}</div>`).join('')}</div>
+  const md = KS.modal(`<h2>✨ Yeni sürüm: v${KS.esc(u.latest)}</h2><p class="msub">Şu an v${KS.esc(u.current)} kullanıyorsun. Ayarların korunur.</p>
+    <div class="notes">${u.surumler && u.surumler.length > 1 ? u.surumler.map(s => `<b class="nv">v${KS.esc(s.v)}</b>${s.notlar.map(n => `<div>${KS.esc(n)}</div>`).join('')}`).join('') : (u.notes || []).map(n => `<div>${KS.esc(n)}</div>`).join('')}</div>
     <div class="mfoot"><button class="btn ghost" data-close>Sonra</button><button class="btn primary glow" id="updGo">${KS.icon.down}Şimdi güncelle</button></div>`);
   $('#updGo', md.el).onclick = async () => {
     md.close();

@@ -1574,3 +1574,6 @@ body.on-kalite .jobs-dock.only-kq{display:none}
 .ar-job-t span{color:#aeb3bb;white-space:nowrap}
 .ar-job-b{display:flex;gap:8px}
 #page-araclar .kq-h{margin-top:6px}
+
+.notes .nv{display:block;margin:10px 0 4px;font-size:12px;color:#8fb4ff}
+.notes .nv:first-child{margin-top:0}
