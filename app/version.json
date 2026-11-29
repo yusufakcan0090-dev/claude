@@ -1,10 +1,16 @@
 {
-  "version": "1.16.2",
+  "version": "1.16.3",
   "date": "2026-11-28",
   "notes": [
-    "Kalite ayarlarındaki seçimler yenilendi: ayrı ayrı kartlar, seçili olan net belli oluyor"
+    "FPS: sallama/titreme efektli videolarda (AE edit) oluşan takılma düzeltildi"
   ],
   "gecmis": [
+    {
+      "v": "1.16.3",
+      "notlar": [
+        "FPS: sallama/titreme efektli videolarda (AE edit) oluşan takılma düzeltildi"
+      ]
+    },
     {
       "v": "1.16.2",
       "notlar": [

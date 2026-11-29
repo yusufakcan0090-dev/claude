@@ -187,6 +187,20 @@ def rife_plan(diffs, total, n, start, mult, small=None):
             anchors.append(i)
     if total - 1 > anchors[-1]:
         anchors.append(total - 1)
+    # sallama / titreme / flaş: görüntü bir önceki duruma geri dönüyorsa (A,A,B,B,A...) tekrarlar çizim değil,
+    # efektin ritmidir: o bölgede her kare kullanılır, yoksa sert hareket yayılır ve takılıyormuş gibi görünür
+    osc = set()
+    for j in range(len(anchors) - 2):
+        if anchors[j + 1] - anchors[j] > 1 or anchors[j + 2] - anchors[j + 1] > 1:
+            if same(anchors[j], anchors[j + 2]) and not same(anchors[j], anchors[j + 1]):
+                osc.update((j, j + 1))
+    if osc:
+        full = [anchors[0]]
+        for j in range(len(anchors) - 1):
+            if j in osc:
+                full.extend(range(anchors[j] + 1, anchors[j + 1]))
+            full.append(anchors[j + 1])
+        anchors = full
 
     # sahne geçişi / flaş: ani sıçrama. Kurgudaki bulanıklık ve yavaş geçişler kesme sayılmaz
     def is_cut(i):  # kare i-1 -> i
