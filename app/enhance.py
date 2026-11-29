@@ -146,7 +146,7 @@ FACE_URLS = {"gfpgan": "https://huggingface.co/Neus/GFPGANv1.4/resolve/main/GFPG
              "yunet": "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"}
 CHUNK = 240  # bir seferde işlenen kare (disk dolmasın)
 OVERLAP = 6  # RIFE: parça sonuna eklenen kare (geçişte takılma olmasın)
-RIFE_V = 4  # ara kare yöntemi sürümü (değişince yarım işlerin parçaları yeniden yapılır)
+RIFE_V = 5  # ara kare yöntemi sürümü (değişince yarım işlerin parçaları yeniden yapılır)
 RIFE_BATCH = 480  # RIFE bir seferde en fazla bu kadar kare üretir (disk dolmasın)
 
 
@@ -164,7 +164,9 @@ def _frame_diffs(d, X, count):
     return (df + [1.0] * count)[:count - 1], a
 
 
-DUP, CUT_HARD, CUT_MIN = 0.0035, 0.12, 0.05  # 0.12 üstü: başka çizime sert geçiş (eritilmez)
+# DUP = 0: tekrar eden kareler atlanmaz, her kare çifti arasına ara kare konur, kaynaktaki duruşlar duruş kalır
+# (Topaz ile aynı yöntem; tekrarları atlayıp değişimi duruşa yaymak edit ritmini bozup takılma gibi görünüyordu)
+DUP, CUT_HARD, CUT_MIN = 0.0, 0.36, 0.10  # sahne değişimi eşiği (Topaz ile ölçülerek: 102 geçişin 101inde aynı karar)
 
 
 def rife_plan(diffs, total, n, start, mult, small=None):

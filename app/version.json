@@ -1,10 +1,16 @@
 {
-  "version": "1.16.5",
+  "version": "1.16.6",
   "date": "2026-11-28",
   "notes": [
-    "Ara kareler daha net: RIFE 4.26 large (olmazsa 4.26 ve 4.25 ile devam eder)"
+    "FPS artık Topaz ile aynı yöntemle çalışıyor: kesmelerde ve hızlı geçişlerde takılma giderildi"
   ],
   "gecmis": [
+    {
+      "v": "1.16.6",
+      "notlar": [
+        "FPS artık Topaz ile aynı yöntemle çalışıyor: kesmelerde ve hızlı geçişlerde takılma giderildi"
+      ]
+    },
     {
       "v": "1.16.5",
       "notlar": [
