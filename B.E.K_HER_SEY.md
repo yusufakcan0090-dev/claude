@@ -1,7 +1,7 @@
 # B.E.K: Uygulamanın her şeyi
 
 **B.E.K** = **B**ul · **E**ditle · **K**aliteyi artır (eski adı: Kesit Stüdyosu)
-Sürüm: **1.15.2** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
+Sürüm: **1.15.3** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
 
 ---
 
@@ -30,7 +30,6 @@ Kick/YouTube yayınlarından ve videolardan kesit (klip) çıkaran, düzenleyen 
 ### Editör
 - Çok videolu zaman çizelgesi (model.py), katmanlar (yazı, resim, şekil), konum/ölçek/döndürme/opaklık keyframe'leri (anim.py)
 - Zamanlı efektler ve geçişler (fxlib.py, canlı önizleme fx.js)
-- Türkçe otomatik altyazı: faster-whisper (NVIDIA ekran kartında hızlı) + yazım düzeltme (transcribe.py)
 - "🎯 Yüzü bul": YuNet ile yüzü bulup kadrajı ayarlar (face_find.py)
 - Dışa aktarma: orijinal çözünürlükte ya da Reels/Shorts biçimlerinde (exporter.py)
 
@@ -88,7 +87,7 @@ Kick/YouTube yayınlarından ve videolardan kesit (klip) çıkaran, düzenleyen 
 ## 5. Gereksinimler
 - Windows 10/11, internet (ilk kurulum, indirme, yapay zekâ modelleri, Gemini)
 - NVIDIA ekran kartı önerilir (altyazı + yapay zekâ çok daha hızlı). Kalite yapay zekâsı Vulkan ile AMD/Intel'de de çalışır
-- Python paketleri: flask, numpy, yt-dlp, curl_cffi, deno, faster-whisper, pywebview (+ NVIDIA için cublas/cudnn). onnxruntime ve opencv gerektiğinde ayrı kurulur
+- Python paketleri: flask, numpy, curl_cffi, pywebview, flatbuffers, packaging, protobuf, sympy (kurulum ~200 MB). onnxruntime-directml ve opencv gerektiğinde ayrı kurulur
 - Dış araçlar: ffmpeg, Real-ESRGAN / Real-CUGAN (ncnn-vulkan), RIFE, ONNX modelleri (GFPGAN, CodeFormer, YuNet, RVM, IS-Net, LaMa)
 - Gemini anahtarı (isteğe bağlı): Asistan, otomatik edit, başlık/açıklama, kapak yazısı, kanal yorumu
 
@@ -107,7 +106,6 @@ app/
   core.py          ayarlar, iş sistemi (Job: duraklat/iptal/ilerleme/ETA), ffmpeg yardımcıları
   updater.py       otomatik güncelleme
   model.py         proje modeli (çok klip zaman çizelgesi)
-  transcribe.py    sadece ekran kartı (CUDA) algılama
   enhance.py       Kalite Artır motoru
   face_worker.py   yüz düzeltme işçisi (GFPGAN/CodeFormer)
   guard.py         donanım koruması
@@ -151,7 +149,6 @@ app/
 
 ## 8. Önemli ayarlar (veri/ayarlar)
 - `cikti_klasoru`: çıktıların gideceği klasör
-- `whisper_model`: altyazı modeli (large-v3)
 - `gemini_key`: yapay zekâ anahtarı
 - `oto_guncelle`: otomatik güncelleme (varsayılan açık)
 - `kalite_ayar`: son Kalite ayarları
@@ -165,6 +162,7 @@ app/
 
 ## 9. Sürüm geçmişi (özet)
 - **1.12.x:** Görev çubuğu simgesi (AppUserModelID); B.E.K adı ve "bek" logosu, BEK_Kurulum.exe; serbest büyütme (1x–4x/Özel); süper örnekleme; 4 modele inen sade model kartları; hazır ayarlar kaldırıldı; bölüm bölüm sıfırlama; canlı sıcaklık; işler sol menüde halka; FPS düşürme ve dosya adı düzeltmeleri; masaüstü simgesi yenileme
+- **1.15.3:** Kurulum küçüldü: requirements = flask, numpy, curl_cffi, pywebview + onnxruntime-directml bağımlılıkları (flatbuffers, packaging, protobuf, sympy; DirectML --no-deps kurulduğu için ŞART). faster-whisper, yt-dlp, deno, requirements-nvidia.txt, transcribe.py, altyazı modeli kaldırıldı. Kurulum adımları 5: ekran kartı, Python, paketler, FFmpeg, kısayol. /api/system gpu = adında NVIDIA geçiyor mu
 - **1.15.2:** Kalite'deki Görsel araçları (arka plan/nesne silme) kaldırıldı; Klip Bulucu/Editör/Araçlar arka uç kodu silindi (44 rota, 11 modül + imgtools/img_worker). updater.ESKI_DOSYALAR + cleanup_old(): açılışta sabit listedeki eski app dosyalarını siler (veri/kullanıcı dosyasına dokunmaz). /api/state projects/analyses artık boş liste. requirements.txt bilerek değiştirilmedi (pip tetiklememek için)
 - **1.15.1:** version.json: "notes" = sadece son sürümün notları, "gecmis" = [{v, notlar}] (son ~40). updater.check kullanıcının sürümünden yenileri toplar (surumler); pencere sürüm başlıklarıyla gösterir. YENİ SÜRÜMDE: notes'u değiştir + gecmis başına ekle, eskileri notes'a EKLEME
 - **1.15.0:** Klip Bulucu, Editör, Araçlar kaldırıldı (finder.js, fx.js, editor.js, araclar.js, araclar.py silindi; index.html sayfaları/menü). Açılış Kalite. Asistan araçları: sayfa_ac, kalite_artir, arka_plan_sil, isler, son_dosyalar. Arka uç modülleri (kick, exporter, model, analyzer, transcribe) dosyada duruyor ama arayüzden erişilmiyor
@@ -198,7 +196,7 @@ app/
 
 ```
 B.E.K projesine devam ediyoruz. Bana "çarım 👑" diye hitap et, Türkçe ve kısa konuş.
-Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.15.2.
+Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.15.3.
 Güncelleme: app/version.json sürüm+not → bash kur/derle.sh → commit → git push origin HEAD:kesit-studyosu (programlar kendisi günceller).
 Bilgisayarımdaki klasöre (C:\Users\yusuf\Desktop\KesitStudyosu) dosya yazma; sadece okuyabilirsin.
 Dosya yapısı ve özellikler için depodaki B.E.K_HER_SEY.md'yi oku.

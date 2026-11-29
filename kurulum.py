@@ -1,11 +1,7 @@
-"""Kesit Studyosu kurulum yardımcısı: ffmpeg + altyazı modeli + GPU kontrolü."""
+"""B.E.K kurulum yardımcısı: FFmpeg."""
 import io
-import os
-import sys
 import warnings
 
-os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
-os.environ.setdefault("HF_HUB_VERBOSITY", "error")
 warnings.filterwarnings("ignore")
 import urllib.request
 import zipfile
@@ -21,7 +17,7 @@ def step(t):
 
 
 def ffmpeg():
-    step("1/3  FFmpeg (video motoru)")
+    step("1/1  FFmpeg (video motoru)")
     BIN.mkdir(exist_ok=True)
     if (BIN / "ffmpeg.exe").exists() and (BIN / "ffprobe.exe").exists():
         print("  Zaten kurulu.")
@@ -54,49 +50,6 @@ def ffmpeg():
         return False
 
 
-def gpu():
-    step("2/3  Ekran karti kontrolu")
-    try:
-        sys.path.insert(0, str(ROOT / "app"))
-        from transcribe import _add_cuda_dlls
-        _add_cuda_dlls()
-        import ctranslate2
-        n = ctranslate2.get_cuda_device_count()
-        if n:
-            print(f"  NVIDIA ekran karti bulundu ({n}). Altyazi hizli calisacak.")
-        else:
-            print("  NVIDIA ekran karti bulunamadi. Altyazi islemciyle (daha yavas) calisacak.")
-            print("  Ekran karti surucun eskiyse NVIDIA sitesinden guncellemen iyi olur.")
-    except Exception as e:
-        print("  Kontrol edilemedi:", e)
-
-
-def model(name="large-v3"):
-    step("3/3  Turkce altyazi modeli (" + ("~3 GB" if name == "large-v3" else "~1.6 GB") + ")")
-    try:
-        from faster_whisper import download_model
-        print("  Indiriliyor... (ilerleme gorunmeyebilir, pencereyi kapatma)", flush=True)
-        download_model(name)
-        print("  Model hazir.")
-        return True
-    except Exception as e:
-        print("  Model simdi indirilemedi:", e)
-        print("  Sorun degil: ilk altyazida otomatik indirilecek.")
-        return False
-
-
 if __name__ == "__main__":
-    vendor = sys.argv[sys.argv.index("--gpu") + 1] if "--gpu" in sys.argv else "nvidia"
     ok = ffmpeg()
-    gpu()
-    # NVIDIA yoksa işlemcide hızlı çalışan "turbo" modeli kullanılır
-    name = "large-v3" if vendor == "nvidia" else "turbo"
-    try:
-        sys.path.insert(0, str(ROOT / "app"))
-        from core import load_settings, save_settings
-        if vendor != "nvidia" and load_settings().get("whisper_model") == "large-v3":
-            save_settings({"whisper_model": "turbo"})
-    except Exception:
-        pass
-    model(name)
     print("\n" + ("KURULUM TAMAM!" if ok else "Kurulum eksik kaldi, yukaridaki hatalara bak."))

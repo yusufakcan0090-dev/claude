@@ -1,4 +1,4 @@
-﻿# Kesit Stüdyosu kurulum işçisi: her şeyi sırayla kurar, durumu dosyaya yazar (arayüz okur)
+﻿# B.E.K kurulum işçisi: her şeyi sırayla kurar, durumu dosyaya yazar (arayüz okur)
 param([string]$Root, [string]$Status)
 $ErrorActionPreference = 'Continue'
 $ProgressPreference = 'SilentlyContinue'
@@ -48,30 +48,20 @@ if (-not (Test-Path $vpy)) {
 $n = 0
 & $vpy -m pip install -r (Join-Path $Root 'requirements.txt') --disable-pip-version-check 2>&1 | ForEach-Object {
   $l = "$_"; W "LOG|$l"
-  if ($l -match '^(Collecting|Downloading|Installing)') { $n++; W ("PCT|" + [Math]::Min(55, 15 + $n)) }
+  if ($l -match '^(Collecting|Downloading|Installing)') { $n++; W ("PCT|" + [Math]::Min(60, 15 + $n * 3)) }
 }
 if ($LASTEXITCODE -ne 0) { Fail 'Paketler kurulamadı. İnternet bağlantını kontrol edip tekrar dene.' }
 
-# 4) Ekran kartına göre ek dosyalar
-Step 4 58
-if ($vendor -eq 'nvidia') {
-  W "LOG|NVIDIA bulundu: hızlı altyazı dosyaları kuruluyor (büyük, biraz sürer)..."
-  & $vpy -m pip install -r (Join-Path $Root 'requirements-nvidia.txt') --disable-pip-version-check 2>&1 | ForEach-Object { W "LOG|$_" }
-} else {
-  W "LOG|NVIDIA yok: altyazı işlemciyle, dışa aktarma $vendor ekran kartıyla yapılacak. Ek dosya gerekmiyor."
-}
-
-# 5-6) FFmpeg ve altyazı modeli
-Step 5 72
+# 4) FFmpeg
+Step 4 65
 $env:PYTHONIOENCODING = 'utf-8'
 & $vpy (Join-Path $Root 'kurulum.py') --gpu $vendor 2>&1 | ForEach-Object {
   $l = "$_"; W "LOG|$l"
 
-  if ($l -match '3/3') { W "STEP|6"; W "PCT|88" }
 }
 
-# 7) Kısayol
-Step 7 97
+# 5) Kısayol
+Step 5 97
 try {
   $s = (New-Object -ComObject WScript.Shell).CreateShortcut([Environment]::GetFolderPath('Desktop') + '\B.E.K.lnk')
   $s.TargetPath = Join-Path $Root '.venv\Scripts\pythonw.exe'

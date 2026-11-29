@@ -15,7 +15,7 @@ function L($t, $x, $y, $w, $h, $size, $bold, $col) { $l = New-Object Windows.For
 L 'B.E.K' 28 20 540 40 20 $true $fg | Out-Null
 L 'Her şey otomatik kuruluyor. Bilgisayarına göre ayarlanıyor, sen bir şey yapma.' 30 62 560 22 10 $false $mut | Out-Null
 $gpuL = L 'Ekran kartı aranıyor...' 30 88 560 22 10 $false $blue
-$names = 'Ekran kartı tespiti', 'Python', 'Program paketleri', 'Ekran kartına özel dosyalar', 'FFmpeg (video motoru)', 'Türkçe altyazı modeli', 'Masaüstü kısayolu'
+$names = 'Ekran kartı tespiti', 'Python', 'Program paketleri', 'FFmpeg (video motoru)', 'Masaüstü kısayolu'
 $rows = @()
 for ($i = 0; $i -lt $names.Count; $i++) { $rows += (L ('○   ' + $names[$i]) 40 (124 + $i * 30) 520 26 11 $false $mut) }
 $bar = New-Object Windows.Forms.ProgressBar; $bar.Location = New-Object Drawing.Point(30, 346); $bar.Size = New-Object Drawing.Size(545, 14); $bar.Style = 'Continuous'; $f.Controls.Add($bar)

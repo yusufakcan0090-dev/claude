@@ -5,7 +5,6 @@ from pathlib import Path
 
 from flask import Flask, jsonify, request, send_file, send_from_directory
 
-import transcribe  # sadece ekran kartı (CUDA) algılama için
 import updater
 import enhance
 from core import (APP, CACHE, FFMPEG, IS_WIN, JOBS, load_settings,
@@ -67,17 +66,11 @@ def api_pause(jid):
 
 @app.get("/api/system")
 def api_system():
-    info = {"ffmpeg": Path(FFMPEG).exists() or bool(run([FFMPEG, "-version"]).stdout),
-            "whisper_device": transcribe.current_device()}
-    try:
-        import yt_dlp
-        info["ytdlp"] = yt_dlp.version.__version__
-    except Exception:
-        info["ytdlp"] = None
-    info.update(transcribe.device_info())
+    info = {"ffmpeg": Path(FFMPEG).exists() or bool(run([FFMPEG, "-version"]).stdout)}
     info["gpu_name"] = gpu_name()
     n = info["gpu_name"].lower()
-    info["vendor"] = "nvidia" if ("nvidia" in n or info.get("gpu")) else "amd" if ("amd" in n or "radeon" in n) else "intel" if "intel" in n else ""
+    info["gpu"] = "nvidia" in n
+    info["vendor"] = "nvidia" if info["gpu"] else "amd" if ("amd" in n or "radeon" in n) else "intel" if "intel" in n else ""
     return jsonify(info)
 
 

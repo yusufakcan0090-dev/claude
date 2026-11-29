@@ -371,7 +371,7 @@ KS.renderSettings = () => {
     <div class="st-sec"><h3>Yardım</h3>
       ${row('Nasıl kullanılır?', '3 adımda kısa anlatım', '<button class="btn ghost sm" id="setTour">Göster</button>')}
       ${row('Klavye kısayolları', '', '<button class="btn ghost sm" id="setKeys">Göster</button>')}
-      <div class="st-sys"><span class="${sys.gpu || sys.vendor ? 'ok' : 'no'}" title="${KS.esc(sys.gpu_name || '')}">● Ekran kartı: ${sys.gpu ? 'NVIDIA (hızlı altyazı)' : sys.vendor === 'amd' ? 'AMD' : sys.vendor === 'intel' ? 'Intel' : 'yok'}</span><span class="${sys.ffmpeg ? 'ok' : 'no'}">● FFmpeg ${sys.ffmpeg ? 'hazır' : 'yok'}</span><span class="${sys.ytdlp ? 'ok' : 'no'}">● İndirici ${sys.ytdlp ? 'hazır' : 'yok'}</span></div>
+      <div class="st-sys"><span class="${sys.gpu || sys.vendor ? 'ok' : 'no'}" title="${KS.esc(sys.gpu_name || '')}">● Ekran kartı: ${sys.gpu ? 'NVIDIA' : sys.vendor === 'amd' ? 'AMD' : sys.vendor === 'intel' ? 'Intel' : 'yok'}</span><span class="${sys.ffmpeg ? 'ok' : 'no'}">● FFmpeg ${sys.ffmpeg ? 'hazır' : 'yok'}</span></div>
     </div></div>`;
   const save = patch => KS.api('/api/settings', patch).then(r => { KS.state.settings = r; });
   $('#setOutBtn').onclick = async () => { const r = await KS.api('/api/pick_folder', {}); if (r.path) { await save({ cikti_klasoru: r.path }); KS.renderSettings(); } };

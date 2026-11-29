@@ -1,11 +1,16 @@
 {
-  "version": "1.15.2",
+  "version": "1.15.3",
   "date": "2026-11-28",
   "notes": [
-    "Fotoğraftaki Görsel araçları (arka plan / nesne silme) kaldırıldı",
-    "Kaldırılan bölümlerin eski dosyaları güncellemede otomatik temizleniyor; program daha hafif"
+    "Kurulum çok küçüldü: ~4-5 GB yerine ~200 MB, birkaç dakikada biter (altyazı dosyaları artık inmiyor)"
   ],
   "gecmis": [
+    {
+      "v": "1.15.3",
+      "notlar": [
+        "Kurulum çok küçüldü: ~4-5 GB yerine ~200 MB, birkaç dakikada biter (altyazı dosyaları artık inmiyor)"
+      ]
+    },
     {
       "v": "1.15.2",
       "notlar": [

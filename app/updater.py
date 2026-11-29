@@ -90,7 +90,7 @@ def check(force=False):
 ESKI_DOSYALAR = [
     "ui/finder.js", "ui/fx.js", "ui/editor.js", "ui/araclar.js", "ui/vbg.js", "ui/kapak.js", "ui/kanal.js",
     "araclar.py", "analyzer.py", "exporter.py", "kick.py", "model.py", "anim.py", "fxlib.py", "face_find.py",
-    "kanal.py", "vbg.py", "vmatte_worker.py", "imgtools.py", "img_worker.py",
+    "kanal.py", "vbg.py", "vmatte_worker.py", "imgtools.py", "img_worker.py", "transcribe.py",
 ]
 
 

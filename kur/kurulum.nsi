@@ -26,7 +26,7 @@ VIAddVersionKey "LegalCopyright" "Animeci"
 !define MUI_UNICON "${SRC}\app\ui\icon.ico"
 !define MUI_ABORTWARNING
 !define MUI_WELCOMEPAGE_TITLE "B.E.K'e hoş geldin"
-!define MUI_WELCOMEPAGE_TEXT "Kick ve YouTube yayınlarından en iyi anları bulan, Türkçe altyazı ekleyen, video kalitesini yapay zekâ ile artıran program.$\r$\n$\r$\nİleri'ye bas, gerisini program halleder. Kurulum, ekran kartını bulup gerekli her şeyi (Python, FFmpeg, altyazı modeli) kendisi indirir; internet hızına göre 10-30 dakika sürer."
+!define MUI_WELCOMEPAGE_TEXT "Video ve fotoğraf kalitesini yapay zekâ ile artıran program.$\r$\n$\r$\nİleri'ye bas, gerisini program halleder. Kurulum, ekran kartını bulup gerekli her şeyi (Python, FFmpeg) kendisi indirir; internet hızına göre birkaç dakika sürer."
 !define MUI_FINISHPAGE_TITLE "Dosyalar hazır"
 !define MUI_FINISHPAGE_TEXT "Şimdi kurulum penceresi açılacak ve kalan her şeyi kendisi indirip kuracak.$\r$\n$\r$\nBitince masaüstündeki 'B.E.K' simgesiyle programı açarsın."
 !define MUI_FINISHPAGE_RUN
@@ -50,7 +50,6 @@ Section "B.E.K" SecMain
   File /r /x "__pycache__" /x "*.pyc" "${SRC}\app"
   File /r "${SRC}\kur"
   File "${SRC}\requirements.txt"
-  File /nonfatal "${SRC}\requirements-nvidia.txt"
   File /nonfatal "${SRC}\kurulum.py"
   File /nonfatal "${SRC}\KUR.bat"
   File /nonfatal "${SRC}\OKU_BENI.txt"
