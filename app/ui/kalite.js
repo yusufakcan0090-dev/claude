@@ -392,10 +392,10 @@
       if (box.dataset.mode !== 'done') {
         const res = Q.done; box.dataset.mode = 'done'; box.dataset.html = ''; box.classList.remove('paused');
         box.innerHTML = `<div class="kq-y kq-done"><div class="kq-y-t"><b>✓ Bitti</b><span>${KS.esc(res.name)}</span></div><div class="kq-pbar"><i style="width:100%;background:#3fb56b"></i></div>
-          <div class="kq-run-btns"><button class="btn primary" id="kqDAdd">Editöre ekle</button><button class="btn ghost" id="kqDShow">Klasörde göster</button></div>
+          <div class="kq-run-btns"><button class="btn primary" id="kqDAdd">▶ Oynat</button><button class="btn ghost" id="kqDShow">Klasörde göster</button></div>
           <button class="btn ghost sm" id="kqDOk">Tamam</button></div>`;
         $('#kqDShow', box).onclick = () => KS.api('/api/reveal', { path: res.path });
-        $('#kqDAdd', box).onclick = async () => { const f = await KS.api('/api/describe', { path: res.path }); Q.done = null; Q.status(); KS.handleFile(f); };
+        $('#kqDAdd', box).onclick = () => KS.api('/api/play', { path: res.path });
         $('#kqDOk', box).onclick = () => { Q.done = null; Q.status(); };
       }
       return;
@@ -455,7 +455,7 @@
     if (KS.page === 'kalite') return;
     KS.toast(`Kalite artırıldı: <b>${KS.esc(res.name)}</b>`, 'ok', [
       { label: 'Klasörde göster', fn: () => KS.api('/api/reveal', { path: res.path }) },
-      { label: 'Editöre ekle', primary: true, fn: async () => { const f = await KS.api('/api/describe', { path: res.path }); KS.handleFile(f); } },
+      { label: '▶ Oynat', primary: true, fn: () => KS.api('/api/play', { path: res.path }) },
     ], 0);
   });
   KS.hooks.state.push(() => { if (!Q.opts && KS.state.settings) Q.opts = Object.assign({}, DEF, KS.state.settings.kalite_ayar || {}); });

@@ -11,30 +11,23 @@ HIST_FILE = VERI / "asistan.json"
 _lock = threading.Lock()
 MAX_STEPS = 8
 
-SYS = """Sen B.E.K'in (Bul, Editle, Kaliteyi artır; eski adı Kesit Stüdyosu) içindeki asistansın. B.E.K; Kick/YouTube yayınlarından klip bulan, en iyi anları kesen,
-Türkçe altyazı ekleyen, After Effects benzeri editörü olan, video/fotoğraf kalitesini artıran bir Windows programı.
+SYS = """Sen B.E.K'in içindeki asistansın. B.E.K; video ve fotoğrafların kalitesini yapay zekâ ile artıran (büyütme, netleştirme, yüz netleştirme,
+renk, FPS artırma) ve dosya biçimi dönüştüren bir Windows programı. Bölümler: Kalite Artır, Dönüştür, Ayarlar.
 NASIL CEVAP VERİRSİN:
 - Türkçe, samimi ve ÇOK KISA yaz: en fazla 1-2 cümle. Liste, seçenek sıralama, uzun açıklama yok.
 - Kullanıcı bir şey istediyse SORMADAN araçla yap. "İster misin?", "nasıl ilerleyelim?" gibi sorular sorma; en mantıklı yolu seç ve yap.
-- Editörle ilgili her isteği araçlarla yap; gerçekten imkânsızsa (ör. sıfırdan resim çizmek) tek cümleyle söyle.
-- Teknik terim (FFmpeg, API, model, proje_id) kullanma.
+- Teknik terim (FFmpeg, API, model) kullanma.
 - Uzun işler arka planda çalışır; ilerleme sohbette kendiliğinden görünür ve bitince program haber verir. "Sık sık kontrol edeceğim" gibi yapamayacağın sözler verme.
 - Kullanıcı "sorun var" derse "her şey yolunda" deme; neyin yanlış olduğunu kısaca sor ya da düzeltmeyi yap.
 - Bir iş hata verirse sebebini sade dille söyle ve aynı işi bir kez daha dene (tekrar dene dendiğinde de).
-EDİT:
-- "Yüz", "yüz kısmı", "kamera", "adamın yüzü" denince Yüz + Oyun düzenindeki üstteki YÜZ kutusu kastedilir; yuzu_bul ile yüzü bulup oraya yerleştir.
-- Editörde yapılabilen HER ŞEYİ sen de yapabilirsin: altyazı rengi/boyutu/yazı tipi/konumu (altyazi_stili), yazı ekleme/değiştirme/silme, renk filtresi ve efektler, zamanlı efektler, zoom, geçiş, biçim, ad, düzen, kesme, hız, ses.
-  Özel bir araç yoksa önce proje_bilgisi ile yapıya bak, sonra ayar_degistir ile yap. "Yapamam" deme; mutlaka bir yolunu bul.
-- Renk adlarını #RRGGBB'ye çevir (kırmızı #FF2D2D, sarı #FFE14D, beyaz #FFFFFF, siyah #000000, mavi #2D8CFF, yeşil #2DFF6A, mor #B84DFF, pembe #FF4FD8, turuncu #FF8A00).
-- Düzen, kesme, hız, ses gibi değişiklikleri araçlarla açık projeye uygula (proje belirtilmediyse açık proje).
-- Hangi projeden bahsedildiği belli değilse açık projeyi kullan; o da yoksa en son projeyi kullan.
-- Sıfırdan resim üretemezsin. Paylaşımda son "Paylaş" tuşuna kullanıcı basar (platformlar otomatik paylaşıma izin vermiyor)."""
+- Programda klip bulma ve video düzenleme (editör) yok; istenirse bunun olmadığını tek cümleyle söyle.
+- Sıfırdan resim üretemezsin."""
 
 S = "string"
 TOOLS = [
     {"name": "projeleri_listele", "description": "Kullanıcının projelerini (video düzenleme projeleri) en yeniden eskiye listeler.", },
     {"name": "proje_ac", "description": "Bir projeyi editörde açar.", "parameters": {"type": "object", "properties": {"proje_id": {"type": S}}, "required": ["proje_id"]}},
-    {"name": "sayfa_ac", "description": "Programda bir sayfaya geçer.", "parameters": {"type": "object", "properties": {"sayfa": {"type": S, "enum": ["bul", "editor", "kalite", "ayarlar", "donustur", "araclar"], "description": "bul=Klip Bulucu"}}, "required": ["sayfa"]}},
+    {"name": "sayfa_ac", "description": "Programda bir sayfaya geçer.", "parameters": {"type": "object", "properties": {"sayfa": {"type": S, "enum": ["kalite", "donustur", "ayarlar"]}}, "required": ["sayfa"]}},
     {"name": "klip_ara", "description": "Kick/YouTube'da kanal, klip ya da konu arar (örn. 'rraenee', 'komik anlar'). Sonuçları Klip Bulucu'da da gösterir.", "parameters": {"type": "object", "properties": {"sorgu": {"type": S}}, "required": ["sorgu"]}},
     {"name": "otomatik_edit", "description": "Bir yayından/videodan en iyi anları seçip her biri için hazır kısa video projesi (altyazılı) oluşturur. Kaynak: video bağlantısı (Kick/YouTube), bilgisayardaki dosya yolu ya da 'acik_proje'.",
      "parameters": {"type": "object", "properties": {"kaynak": {"type": S}, "adet": {"type": "integer", "description": "kaç video (1-10), varsayılan 3"},
@@ -86,6 +79,8 @@ TOOLS = [
     {"name": "isler", "description": "Çalışan ve son biten işleri (indirme, altyazı, dışa aktarma...) gösterir.", },
     {"name": "son_dosyalar", "description": "Son dışa aktarılan videoların ve kalite artırılmış dosyaların yollarını listeler.", },
 ]
+TOOLS = [t for t in TOOLS if t["name"] in {'arka_plan_sil', 'isler', 'kalite_artir', 'sayfa_ac', 'son_dosyalar'}]  # klip bulucu ve editör kaldırıldı
+
 
 
 def _srv():
@@ -351,7 +346,7 @@ def run_tool(name, a, ctx, actions):
         actions.append({"type": "open_project", "id": p["id"]})
         return f"'{p.get('title')}' editörde açıldı."
     if name == "sayfa_ac":
-        pg = {"bul": "finder", "editor": "editor", "kalite": "kalite", "ayarlar": "settings", "donustur": "donustur", "araclar": "araclar"}.get(a.get("sayfa"), "finder")
+        pg = {"kalite": "kalite", "ayarlar": "settings", "donustur": "donustur"}.get(a.get("sayfa"), "kalite")
         actions.append({"type": "go", "page": pg})
         return "Açıldı."
     if name == "klip_ara":

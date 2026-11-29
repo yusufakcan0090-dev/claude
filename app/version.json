@@ -1,7 +1,11 @@
 {
- "version": "1.14.1",
+ "version": "1.15.0",
  "date": "2026-11-28",
  "notes": [
+  "B.E.K artık sadece kalite odaklı: Klip Bulucu, Editör ve Araçlar kaldırıldı",
+  "Program Kalite Artır sayfasıyla açılıyor; menüde Kalite, Dönüştür, Ayarlar ve Asistan var",
+  "Sürükle-bırak: video/fotoğraf → Kalite, ses → Dönüştür. Kısayollar: Alt+1 Kalite, Alt+2 Dönüştür, Alt+3 Ayarlar",
+  "Asistan sadece kalite ve dönüştürme işlerini yapıyor; iş bitince \"Oynat\" düğmesi",
   "Ağır çekim yarım kalırsa listede \"(ağır çekim)\" diye görünüyor; devam edince Kalite ayarlarına ağır çekim karışmıyor",
   "Yeni: Araçlar bölümü geri geldi",
   "Konuşmayı Temizle: yapay zekâ (DeepFilterNet3) konuşmayı ayırır; uğultu, fan, rüzgâr, klavye, kalabalık sesi gider. Hafif / Orta / Tam. Ekran kartı gerekmez",

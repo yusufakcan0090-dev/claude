@@ -3,7 +3,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const KS = window.KS = {
   state: { settings: {}, projects: [], analyses: [], jobs: [], system: {} },
-  page: 'finder',
+  page: 'kalite',
   hooks: { jobDone: [], state: [] },
 };
 
@@ -63,14 +63,12 @@ document.addEventListener('input', e => { if (e.target.type === 'range') KS.pain
 KS.go = page => {
   const prev = KS.page;
   KS.page = page;
-  document.body.classList.toggle('on-editor', page === 'editor');
   document.body.classList.toggle('on-kalite', page === 'kalite');
   if (page === 'kalite' && KS.kalite) { KS.kalite.loadYarim(); KS.kalite.restore && KS.kalite.restore(); }
   $$('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.page === page));
   (KS.hooks.page || []).forEach(f => { try { f(page); } catch (e) { console.error(e); } });
   $$('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + page));
   if (page === 'settings') KS.renderSettings();
-  if (page === 'editor' && KS.editor) KS.editor.onShow();
   if (page === 'kalite' && KS.kalite) { if (prev !== 'kalite') { KS.kalite.open = {}; KS.kalite.src && KS.kalite.renderSide && KS.kalite.renderSide(); } setTimeout(KS.kalite.layout, 30); }  // sayfaya gelince bütün gruplar kapalı
 };
 $$('.nav-btn[data-page]').forEach(b => b.onclick = () => KS.go(b.dataset.page));
@@ -147,10 +145,9 @@ KS.applyTheme = () => { document.documentElement.dataset.tema = (KS.state.settin
 /* ---------- nasıl kullanılır (4 adım) ---------- */
 KS.tour = () => {
   const steps = [
-    ['🔎', 'Videoyu bul', 'Klip Bulucu\'da Kick kanal adı yaz (<b>rraenee</b>), bir link yapıştır ya da <b>Keşfet</b>\'ten bir kategoriye tıkla. Bilgisayarındaki videoyu pencereye sürükleyip bırakabilirsin.'],
-    ['✨', 'Anları bul ya da indir', 'Uzun yayında <b>Anları Bul</b>\'a bas, en iyi kısımları kendisi seçer. Kısa video ve klipleri <b>⬇</b> ile indir; hepsi editöre gelir.'],
-    ['💬', 'Altyazı ve düzenleme', 'Editörde sağ üstteki <b>Altyazı Oluştur</b>\'a bas. Sağdaki <b>Altyazı Stili</b>\'nden renk, yazı tipi ve konum seç. Efektler için <b>Efektler ve Ön Ayarlar</b>\'da bir efekte çift tıkla.'],
-    ['🎬', 'Dışa aktar', 'Sağ üstteki <b>Dışa Aktar</b>\'a (Ctrl+M) bas, kaliteyi seç. Video MP4 olarak <b>Videolar</b> klasörüne kaydedilir.'],
+    ['📂', 'Dosyanı aç', '<b>Video / Fotoğraf Seç</b>\'e bas ya da dosyayı pencereye sürükleyip bırak.'],
+    ['✨', 'Ayarla', 'Sağdaki gruplardan büyütme, yapay zekâ modeli, yüz netleştirme, renk ve FPS\'i seç. Önizlemede ortadaki çizgiyi kaydırarak önce/sonra karşılaştır.'],
+    ['💎', 'Kaliteyi artır', 'Önizlemenin altındaki <b>Kaliteyi Artır</b>\'a bas. Bitince video <b>Videolar</b> klasörüne kaydedilir. Programı kapatsan da kaldığı yerden devam eder.'],
   ];
   let i = 0;
   const md = KS.modal('<div id="tourBox"></div>');
@@ -247,55 +244,8 @@ KS.onJobFinished = j => {
       { label: '▶ Oynat', primary: true, fn: () => KS.api('/api/play', { path: r.path }) },
       { label: 'Klasörde göster', fn: () => KS.api('/api/reveal', { path: r.path }) },
     ], 8000);
-  } else if (j.kind === 'analiz') {
-    KS.toast(`✨ <b>${r.count} an bulundu</b>`, 'ok', [{ label: 'Göster', primary: true, fn: () => { KS.go('finder'); KS.finder.showAnalysis(r.analysis); } }]);
-  } else if (j.kind === 'indir' && r.project && r.open) {
-    KS.openProject(r.project); KS.toast('MP4 hazır, editörde açıldı.', 'ok');
-  } else if ((j.kind === 'an' || j.kind === 'indir') && r.project) {
-    KS.toast('✂ <b>Klip hazır</b> — ' + KS.esc(j.title.replace(/^.*?: /, '')), 'ok', [{ label: 'Editörde aç', primary: true, fn: () => KS.openProject(r.project) }]);
-  } else if (j.kind === 'altyazi') {
-    KS.toast('💬 ' + KS.esc(j.message), 'ok');
+
   }
-};
-
-KS.openProject = async pid => {
-  KS.editor._pending = pid;
-  KS.go('editor');
-  try { await KS.editor.load(pid); } finally { KS.editor._pending = null; }
-};
-
-/* ---------- an bulma seçenekleri (her kaynak için aynı pencere) ---------- */
-KS.findMoments = src => {
-  const s = KS.state.settings;
-  const o = { mode: s.an_modu || 'orta', count: s.an_sayisi ?? 20 };
-  const md = KS.modal(`<h2>✨ Anları Bul</h2><p class="msub">${KS.esc(src.title || '')}</p>
-    <div class="opt-group"><label>An uzunluğu</label><div class="opts" id="fmMode">
-      <button class="opt" data-v="kisa"><b>Kısa</b><small>8–20 sn · Shorts/TikTok</small></button>
-      <button class="opt" data-v="orta"><b>Orta</b><small>20–40 sn</small></button>
-      <button class="opt" data-v="uzun"><b>Uzun</b><small>40–90 sn · hikâye/anı</small></button></div></div>
-    <div class="opt-group"><label>Kaç an bulunsun</label><div class="opts" id="fmCount">
-      <button class="opt" data-v="10"><b>10</b><small>en iyileri</small></button>
-      <button class="opt" data-v="25"><b>25</b><small></small></button>
-      <button class="opt" data-v="50"><b>50</b><small></small></button>
-      <button class="opt" data-v="0"><b>Hepsi</b><small>sınırsız</small></button></div></div>
-    <div class="mfoot"><button class="btn ghost" data-close>Vazgeç</button><button class="btn primary glow" id="fmGo">${KS.icon.spark}Bul</button></div>`);
-  const paint = () => {
-    $$('#fmMode .opt', md.el).forEach(b => b.classList.toggle('active', b.dataset.v === o.mode));
-    $$('#fmCount .opt', md.el).forEach(b => b.classList.toggle('active', +b.dataset.v === +o.count));
-  };
-  $$('#fmMode .opt', md.el).forEach(b => b.onclick = () => { o.mode = b.dataset.v; paint(); });
-  $$('#fmCount .opt', md.el).forEach(b => b.onclick = () => { o.count = +b.dataset.v; paint(); });
-  if (![10, 25, 50, 0].includes(+o.count)) o.count = 25;
-  paint();
-  $('#fmGo', md.el).onclick = async () => {
-    md.close();
-    try {
-      const r = await KS.api('/api/analyze', { ...src, mode: o.mode, count: o.count });
-      Object.assign(KS.state.settings, { an_modu: o.mode, an_sayisi: o.count });
-      KS.trackJob(r.job); KS.openJobs();
-      KS.toast(src.local ? '✨ Anlar aranıyor...' : '✨ Video indiriliyor ve anlar aranıyor. Bitince haber vereceğim.');
-    } catch (e) { KS.toast(KS.esc(e.message), 'err'); }
-  };
 };
 
 /* ---------- sistem çipi ---------- */
@@ -306,7 +256,7 @@ KS.loadSystem = async () => {
     const chip = $('#gpuChip');
     chip.className = 'gpu-chip ' + (s.gpu ? 'ok' : 'warn');
     $('span', chip).textContent = s.gpu ? 'NVIDIA hazır' : s.vendor === 'amd' ? 'AMD hazır' : s.vendor === 'intel' ? 'Intel' : 'GPU yok';
-    chip.title = s.gpu ? 'Altyazı ekran kartında hızlı çalışacak' : 'Ekran kartı bulunamadı, altyazı işlemciyle (yavaş) çalışır';
+    chip.title = s.gpu || s.vendor ? 'Yapay zekâ ekran kartında çalışır' : 'Ekran kartı bulunamadı, yapay zekâ işlemleri yavaş olur';
     const base = $('span', chip).textContent;
     clearInterval(KS._chipT);
     KS._chipT = setInterval(async () => { if (document.hidden) return; try { const k = await KS.api('/api/koruma'); $('span', chip).textContent = k.gpu_temp != null ? `${base.replace(' hazır', '').replace('GPU yok', 'GPU')} ${Math.round(k.gpu_temp)}°C` : base; chip.classList.toggle('hot', k.gpu_temp != null && k.gpu_temp >= (k.gpu_limit || 80) - 5); } catch (e) { } }, 3000);
@@ -329,39 +279,17 @@ KS.handleFile = async f => {
   if (KS.toolDrop && KS.toolDrop[KS.page]) return KS.toolDrop[KS.page](f);
   if (KS.page === 'kalite' && (f.kind === 'video' || f.kind === 'image') && KS.kalite) return KS.kalite.load(f.path);
   if (KS.page === 'donustur' && KS.donustur && ['video', 'audio', 'image'].includes(f.kind)) return KS.donustur.add([f.path]);
-  const ed = KS.editor;
-  if (f.kind === 'video') {
-    // video direkt eklenir: açık proje varsa ona, yoksa yeni projeye
-    const long = (f.duration || 0) > 180, asOv = KS._asOverlay; KS._asOverlay = false;
-    const moments = long ? [{ label: '🤖 Otomatik Edit', primary: true, fn: () => KS.autoEdit({ local: true, path: f.path, title: f.title }) }, { label: 'Anları Bul', fn: () => KS.findMoments({ local: true, path: f.path, title: f.title }) }] : [];
-    try {
-      if (ed && ed.project) {
-        KS.go('editor');
-        await ed.addVideo(f, asOv);
-        if (long) KS.toast(`Uzun bir video (${KS.fmt(f.duration)}). İstersen en iyi anlarını otomatik bulayım.`, '', moments, 8000);
-      } else {
-        const r = await KS.api('/api/local/project', { path: f.path, title: f.title, format: KS.state.settings.son_bicim });
-        if (r.job) { KS.trackJob(r.job); KS.toast('MP4 olmayan video: önce MP4\'e çevriliyor, bitince editörde açılacak.'); return; }
-        await KS.refresh(); KS.kickJobs(); await KS.openProject(r.project);
-        if (long) KS.toast(`Uzun bir video (${KS.fmt(f.duration)}). İstersen en iyi anlarını otomatik bulayım.`, '', moments, 8000);
-      }
-    } catch (e) { KS.toast(KS.esc(e.message), 'err'); }
-    return;
-  }
-  if (!ed || !ed.project) {
-    KS.toast({ audio: '🎵 Müzik', image: '🖼 Resim', lut: '🎞 LUT' }[f.kind] + ' eklemek için önce editörde bir proje aç.', 'err');
-    return;
-  }
-  if (f.kind === 'lut') return ed.addLut(f);
-  if (f.kind === 'audio') ed.addMusic(f);
-  else if (f.kind === 'image') ed.addImage(f);
+  // klip bulucu ve editör yok: video/fotoğraf Kalite'ye, ses Dönüştür'e gider
+  if ((f.kind === 'video' || f.kind === 'image') && KS.kalite) { KS.go('kalite'); return KS.kalite.load(f.path); }
+  if (f.kind === 'audio' && KS.donustur) { KS.go('donustur'); return KS.donustur.add([f.path]); }
+  KS.toast('Bu dosya türü desteklenmiyor. Video, fotoğraf ya da ses dosyası seç.', 'err');
 };
 
 /* sürükle-bırak */
 let dropPathTimer = null, dropGotPath = false;
 const dropOverlay = document.createElement('div');
 dropOverlay.className = 'drop-overlay';
-dropOverlay.innerHTML = `<div class="drop-box"><div class="drop-ico">${KS.icon.plus}</div><b>Bırak, ekleyeyim</b><span>Video → projeye eklenir · Müzik → müzik katmanı · Resim → resim katmanı · .cube → LUT</span></div>`;
+dropOverlay.innerHTML = `<div class="drop-box"><div class="drop-ico">${KS.icon.plus}</div><b>Bırak, ekleyeyim</b><span>Video / fotoğraf → Kalite Artır · Ses → Dönüştür</span></div>`;
 document.body.appendChild(dropOverlay);
 let dragDepth = 0, dragHideT = null;
 const hideDrop = () => { dragDepth = 0; clearTimeout(dragHideT); dropOverlay.classList.remove('show'); };
@@ -410,12 +338,11 @@ document.addEventListener('keydown', e => {
   if (KS.modalOpen()) return;
   const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
   const k = KS.keyOf(e);
-  if ((e.ctrlKey || e.metaKey) && (k === 'o' || (k === 'i' && KS.page !== 'editor'))) { e.preventDefault(); KS.addFile(); return; }
+  if ((e.ctrlKey || e.metaKey) && (k === 'o' || k === 'i')) { e.preventDefault(); KS.addFile(); return; }
   if (typing) return;
-  if (e.altKey && k === '1') { KS.go('finder'); e.preventDefault(); }
-  if (e.altKey && k === '2') { KS.go('editor'); e.preventDefault(); }
+  if (e.altKey && k === '1') { KS.go('kalite'); e.preventDefault(); }
+  if (e.altKey && k === '2') { KS.go('donustur'); e.preventDefault(); }
   if (e.altKey && k === '3') { KS.go('settings'); e.preventDefault(); }
-  if (KS.page === 'editor' && KS.editor) KS.editor.onKey(e);
 });
 
 /* =================================================================
@@ -423,8 +350,7 @@ document.addEventListener('keydown', e => {
    ================================================================= */
 KS.renderSettings = () => {
   const s = KS.state.settings, sys = KS.state.system || {}, up = KS.state.update || {};
-  const fixes = Object.entries(s.duzeltmeler || {});
-  const row = (title, desc, ctrl) => `<div class="st-row"><div class="st-t"><b>${title}</b>${desc ? `<span>${desc}</span>` : ''}</div><div class="st-c">${ctrl}</div></div>`;
+    const row = (title, desc, ctrl) => `<div class="st-row"><div class="st-t"><b>${title}</b>${desc ? `<span>${desc}</span>` : ''}</div><div class="st-c">${ctrl}</div></div>`;
   $('#settingsGrid').innerHTML = `<div class="st-wrap">
     <div class="st-sec"><h3>Genel</h3>
       ${row('Kayıt klasörü', KS.esc(s.cikti_klasoru || ''), '<button class="btn ghost sm" id="setOutOpen">Aç</button><button class="btn ghost sm" id="setOutBtn">Değiştir</button>')}
@@ -434,26 +360,17 @@ KS.renderSettings = () => {
       ${row('Güncelleme', up.available ? `Yeni sürüm hazır: v${KS.esc(up.latest)}` : (up.current ? `v${KS.esc(up.current)} · güncel` : KS.esc(($('#verTag') || {}).textContent || 'Kontrol edilmedi')), `<button class="btn ${up.available ? 'primary' : 'ghost'} sm" id="setUpd">${up.available ? 'Güncelle' : 'Kontrol et'}</button>`)}
     </div>
     <div class="st-sec"><h3>Yapay Zekâ</h3>
-      ${row('Gemini anahtarı', s.gemini_anahtar ? '✓ Bağlı · asistan, otomatik edit ve paylaşım metni açık' : 'Ücretsiz alınır: Google AI Studio → Create API key', `<input class="inp" id="setKey" type="password" value="${KS.esc(s.gemini_anahtar || '')}" placeholder="AIza..."><button class="btn primary sm" id="setKeySave">Kaydet</button>`)}
+      ${row('Gemini anahtarı', s.gemini_anahtar ? '✓ Bağlı · asistan açık' : 'Ücretsiz alınır: Google AI Studio → Create API key', `<input class="inp" id="setKey" type="password" value="${KS.esc(s.gemini_anahtar || '')}" placeholder="AIza..."><button class="btn primary sm" id="setKeySave">Kaydet</button>`)}
       ${row('Anahtar nasıl alınır?', 'Google hesabınla giriş yap, "Create API key"e bas, kopyala', '<button class="btn ghost sm" id="setKeyGet">AI Studio\'yu aç</button>' + (s.gemini_anahtar ? '<button class="btn ghost sm" id="setKeyDel">Kaldır</button>' : ''))}
     </div>
-    <div class="st-sec"><h3>Altyazı</h3>
-      ${row('Otomatik altyazı', 'Klip inince altyazıyı kendisi çıkarsın', `<button class="sw-tog ${s.oto_altyazi ? 'on' : ''}" id="setAuto"><i></i></button>`)}
-      ${row('Hız / doğruluk', '', `<div class="seg" id="setModel"><button data-v="large-v3" class="${s.whisper_model !== 'turbo' ? 'on' : ''}">En doğru</button><button data-v="turbo" class="${s.whisper_model === 'turbo' ? 'on' : ''}">Daha hızlı</button></div>`)}
-      ${row('İsimler', 'Videolarda geçen isimler doğru yazılsın', `<input class="inp" id="setNames" value="${KS.esc(s.ipucu_isimler || '')}" placeholder="RRaenee, Animeci">`)}
-      <details class="st-more"><summary>Düzeltme sözlüğü <b>${fixes.length || ''}</b></summary>
-        <div class="fix-list">${fixes.length ? fixes.map(([x, y]) => `<div class="fix"><span>${KS.esc(x)}</span><span>→</span><span>${KS.esc(y)}</span><button class="del-btn" data-fixdel="${KS.esc(x)}">${KS.icon.x}</button></div>`).join('') : '<p class="hint">Henüz yok. Editörde bir kelimeyi düzeltince eklemeyi önereceğim.</p>'}</div>
-        <div class="fix-add"><input class="inp" id="fixA" placeholder="yanlış"><input class="inp" id="fixB" placeholder="doğru"><button class="btn primary sm" id="fixAdd">Ekle</button></div>
-      </details>
-    </div>
     <div class="st-sec"><h3>Donanım koruması</h3>
-      ${row('Yük seviyesi', 'Ağır işlerde (kalite artırma, arka plan silme) ekran kartı ve işlemci ne kadar zorlansın', `<div class="seg" id="setKor">${[['sessiz', '🌙 Sessiz'], ['dengeli', '⚖️ Dengeli'], ['tam', '🚀 Tam güç']].map(([v, n]) => `<button data-v="${v}" class="${((s.koruma || {}).mod || 'dengeli') === v ? 'on' : ''}">${n}</button>`).join('')}</div>`)}
+      ${row('Yük seviyesi', 'Ağır işlerde (kalite artırma) ekran kartı ve işlemci ne kadar zorlansın', `<div class="seg" id="setKor">${[['sessiz', '🌙 Sessiz'], ['dengeli', '⚖️ Dengeli'], ['tam', '🚀 Tam güç']].map(([v, n]) => `<button data-v="${v}" class="${((s.koruma || {}).mod || 'dengeli') === v ? 'on' : ''}">${n}</button>`).join('')}</div>`)}
       ${row('Şu an', 'Canlı takip (2 saniyede bir)', '<span class="st-live" id="setKorLive">okunuyor...</span>')}
       ${row('Sıcaklık sınırı', 'Ekran kartı bu sıcaklığa gelince iş durur, soğuyunca devam eder', `<span class="st-kor"><input type="range" min="60" max="90" id="setKorLim" value="${(s.koruma || {}).gpu_limit || 80}"><b id="setKorV">${(s.koruma || {}).gpu_limit || 80}°C</b></span>`)}
     </div>
     <div class="st-sec"><h3>Yardım</h3>
-      ${row('Nasıl kullanılır?', '4 adımda kısa anlatım', '<button class="btn ghost sm" id="setTour">Göster</button>')}
-      ${row('Klavye kısayolları', 'After Effects ile aynı', '<button class="btn ghost sm" id="setKeys">Göster</button>')}
+      ${row('Nasıl kullanılır?', '3 adımda kısa anlatım', '<button class="btn ghost sm" id="setTour">Göster</button>')}
+      ${row('Klavye kısayolları', '', '<button class="btn ghost sm" id="setKeys">Göster</button>')}
       <div class="st-sys"><span class="${sys.gpu || sys.vendor ? 'ok' : 'no'}" title="${KS.esc(sys.gpu_name || '')}">● Ekran kartı: ${sys.gpu ? 'NVIDIA (hızlı altyazı)' : sys.vendor === 'amd' ? 'AMD' : sys.vendor === 'intel' ? 'Intel' : 'yok'}</span><span class="${sys.ffmpeg ? 'ok' : 'no'}">● FFmpeg ${sys.ffmpeg ? 'hazır' : 'yok'}</span><span class="${sys.ytdlp ? 'ok' : 'no'}">● İndirici ${sys.ytdlp ? 'hazır' : 'yok'}</span></div>
     </div></div>`;
   const save = patch => KS.api('/api/settings', patch).then(r => { KS.state.settings = r; });
@@ -462,9 +379,6 @@ KS.renderSettings = () => {
   $('#setShareLink').onclick = async () => { if (await KS.copy('https://github.com/yusufakcan0090-dev/claude/raw/kesit-studyosu/BEK_Kurulum.exe')) KS.toast('Link kopyalandı. Arkadaşın indirip çift tıklasın.', 'ok'); };
   $('#setAutoUpd').onchange = e => save({ oto_guncelle: e.target.checked }).then(KS.renderSettings);
   $('#setUpd').onclick = () => up.available ? KS.updateDialog() : KS.checkUpdate(true, true).then(KS.renderSettings);
-  $$('#setModel button').forEach(b => b.onclick = () => save({ whisper_model: b.dataset.v }).then(KS.renderSettings));
-  $('#setNames').onchange = e => save({ ipucu_isimler: e.target.value });
-  $('#setAuto').onclick = () => save({ oto_altyazi: !s.oto_altyazi }).then(KS.renderSettings);
   $$('#setTheme button').forEach(b => b.onclick = () => save({ tema: b.dataset.v }).then(() => { KS.applyTheme(); KS.renderSettings(); }));
   $$('#setKor button').forEach(b => b.onclick = () => save({ koruma: { ...(s.koruma || {}), mod: b.dataset.v, gpu_limit: { sessiz: 72, dengeli: 80, tam: 86 }[b.dataset.v] } }).then(KS.renderSettings));
   { const r = $('#setKorLim'); KS.paintRange(r); r.oninput = () => { $('#setKorV').textContent = r.value + '°C'; KS.paintRange(r); }; r.onchange = () => save({ koruma: { ...(s.koruma || {}), gpu_limit: +r.value } }); }
@@ -475,31 +389,11 @@ KS.renderSettings = () => {
   $('#setKeySave').onclick = () => KS.ai.saveKey($('#setKey').value, $('#setKeySave'));
   $('#setKeyGet').onclick = () => KS.openUrl('https://aistudio.google.com/apikey');
   if ($('#setKeyDel')) $('#setKeyDel').onclick = () => save({ gemini_anahtar: '' }).then(KS.renderSettings);
-  $('#setKeys').onclick = () => KS.modal(`<h2>Klavye Kısayolları</h2><p class="msub">After Effects ile aynı</p>${KS.shortcutsHtml()}<div class="mfoot"><button class="btn primary" data-close>Tamam</button></div>`, { wide: true });
-  $('#fixAdd').onclick = async () => {
-    const x = $('#fixA').value.trim(), y = $('#fixB').value.trim();
-    if (!x || !y) return;
-    const r = await KS.api('/api/fixes', { add: { [x]: y } });
-    KS.state.settings.duzeltmeler = r.duzeltmeler; KS.renderSettings(); $('.st-more').open = true;
-  };
-  $$('[data-fixdel]').forEach(b => b.onclick = async () => {
-    const r = await KS.api('/api/fixes', { remove: [b.dataset.fixdel] });
-    KS.state.settings.duzeltmeler = r.duzeltmeler; KS.renderSettings(); $('.st-more').open = true;
-  });
+  $('#setKeys').onclick = () => KS.modal(`<h2>Klavye Kısayolları</h2>${KS.shortcutsHtml()}<div class="mfoot"><button class="btn primary" data-close>Tamam</button></div>`, { wide: true });
 };
 
 KS.shortcuts = [
-  ['V', 'Seçim aracı'], ['H', 'El aracı (kaydır)'], ['Z', 'Yakınlaştırma aracı (Alt ile uzaklaş)'], ['W', 'Döndürme aracı'], ['Q', 'Dikdörtgen / Elips aracı'], ['Ctrl + T', 'Yazı aracı'],
-  ['Boşluk', 'Oynat / durdur'], ['PageUp / PageDown', '1 kare geri / ileri'], ['Shift + PageUp / PageDown', '10 kare geri / ileri'], ['Home / End', 'Başa / sona git'],
-  ['I / O', 'Katmanın başına / sonuna git'], ['J / K', 'Önceki / sonraki keyframe veya işaret'], ['B / N', 'Çalışma alanı başı / sonu'], ['Num *', 'İşaret (marker) ekle'],
-  ['P S R T', 'Konum / Ölçek / Döndürme / Opaklık göster'], ['U', 'Animasyonlu özellikleri göster'], ['Alt + Shift + P/S/R/T', 'Keyframe ekle'],
-  ['F9', 'Easy Ease'], ['Shift + F9', 'Easy Ease giriş'], ['Ctrl + Shift + F9', 'Easy Ease çıkış'], ['Ctrl + Alt + H', 'Hold keyframe'],
-  ['Ctrl + Shift + D', 'Katmanı böl'], ['Ctrl + D', 'Çoğalt'], ['Delete', 'Sil'], ['[ / ]', 'Katmanın başını / sonunu buraya taşı'], ['Alt + [ / ]', 'Katmanı buradan kırp'],
-  ['Ctrl + ] / [', 'Katmanı bir öne / geri'], ['Ctrl + Shift + ] / [', 'En öne / en geriye'],
-  ['Ctrl + Alt + Shift + T', 'Yeni yazı katmanı'], ['Ctrl + Y', 'Yeni düz renk'], ['Ctrl + Alt + Y', 'Yeni ayar katmanı'],
-  ['Ctrl + N', 'Yeni proje'], ['Ctrl + I', 'İçe aktar'], ['Ctrl + K', 'Kompozisyon ayarları'], ['Ctrl + M', 'Dışa aktar'], ['Ctrl + S', 'Kaydet'],
-  ['Ctrl + Z / Ctrl + Shift + Z', 'Geri al / yinele'], ['= / −', 'Timeline yakınlaş / uzaklaş'], ['. / ,', 'Görüntüyü yakınlaş / uzaklaş'], ['Shift + /', 'Görüntüyü sığdır'],
-  ['Tekerlek (görüntüde)', 'İmlecin olduğu yere zoom'], ['Orta tuş / Boşluk + sürükle', 'Görüntüyü kaydır'], ['Ctrl + Tekerlek', 'Seçili yazıyı büyüt / küçült'], ['`', 'Paneli büyüt'], ['F1', 'Kısayollar'],
+  ['Ctrl + O', 'Video / fotoğraf aç'], ['Alt + 1', 'Kalite Artır'], ['Alt + 2', 'Dönüştür'], ['Alt + 3', 'Ayarlar'],
 ];
 KS.shortcutsHtml = () => `<div class="kbd-list">${KS.shortcuts.map(([k, d]) => `<span>${k.split(' ').map(x => /^[+/]$|^\/$/.test(x) ? x : `<kbd>${x}</kbd>`).join(' ')}</span><span style="color:var(--muted);font-size:13px">${d}</span>`).join('')}</div>`;
 

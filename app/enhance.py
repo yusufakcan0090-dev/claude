@@ -41,13 +41,6 @@ TOOLS = {
                 else "https://github.com/nihui/rife-ncnn-vulkan/releases/download/20221029/rife-ncnn-vulkan-20221029-ubuntu.zip"),
         "exe": "rife-ncnn-vulkan" + EXE,
     },    # yeni RIFE (v4.25): daha az bulanık ara kare; çalışmazsa eski sürüme dönülür
-    # konuşma temizleme (DeepFilterNet3, MIT/Apache): tek dosya, model içinde; ekran kartı gerekmez
-    "deepfilter": {
-        "url": ("https://github.com/Rikorose/DeepFilterNet/releases/download/v0.5.6/deep-filter-0.5.6-x86_64-pc-windows-msvc.exe" if IS_WIN
-                else "https://github.com/Rikorose/DeepFilterNet/releases/download/v0.5.6/deep-filter-0.5.6-x86_64-unknown-linux-musl"),
-        "exe": "deep-filter" + EXE,
-        "raw": True,
-    },
     "rife4": {
         "url": ("https://raw.githubusercontent.com/yusufakcan0090-dev/claude/araclar/rife-bek-20250112-windows.zip" if IS_WIN
                 else "https://github.com/nihui/rife-ncnn-vulkan/releases/download/20221029/rife-ncnn-vulkan-20221029-ubuntu.zip"),
