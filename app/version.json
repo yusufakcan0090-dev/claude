@@ -1,10 +1,26 @@
 {
-  "version": "1.16.16",
+  "version": "1.16.17",
   "date": "2026-11-29",
   "notes": [
-    "10 bitlik videolarda önizlemedeki pembe/bozuk görüntü düzeltildi (yapay zekâya 8 bit kare veriliyor)."
+    "Telefonla dik çekilen videolar artık yan yatmıyor, doğru çıkıyor.",
+    "Kare hızı değişen videolar (telefon, OBS, ekran kaydı) artık yarıda kesilmiyor.",
+    "iPhone HDR videolarda renkler soluk çıkmıyor.",
+    "Eski DVD gibi videolarda görüntü basık/uzun çıkmıyor.",
+    "Yeni video açınca önceki videonun 'Bitti' kutusu kalmıyor.",
+    "Dönüştür: GIF artık MP4'e (ve diğer video biçimlerine) çevrilebiliyor."
   ],
   "gecmis": [
+    {
+      "v": "1.16.17",
+      "notlar": [
+        "Telefonla dik çekilen videolar artık yan yatmıyor, doğru çıkıyor.",
+        "Kare hızı değişen videolar (telefon, OBS, ekran kaydı) artık yarıda kesilmiyor.",
+        "iPhone HDR videolarda renkler soluk çıkmıyor.",
+        "Eski DVD gibi videolarda görüntü basık/uzun çıkmıyor.",
+        "Yeni video açınca önceki videonun 'Bitti' kutusu kalmıyor.",
+        "Dönüştür: GIF artık MP4'e (ve diğer video biçimlerine) çevrilebiliyor."
+      ]
+    },
     {
       "v": "1.16.16",
       "notlar": [
