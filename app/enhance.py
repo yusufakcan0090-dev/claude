@@ -1233,14 +1233,15 @@ def process(job, path, opts, resume=None):
                         cur.replace(d_in)  # ara kareli dizi artık "kaynak": yapay zekâ ve karıştırma bunu kullanır
                         cur = d_in
                         n = _count(d_in)
+                    # ilerleme hiç geri gitmesin: ara kareler önce yapıldıysa (.03-.15) yapay zekâ ondan sonra başlar
                     if use_ai:
                         acmd, acwd = ai_cmd(o, d_in, d_up, X)
-                        code, err = _run_watch(acmd, job, d_up, n, *span(.05, .5), "Yapay zekâ netleştiriyor...", cwd=acwd)
+                        code, err = _run_watch(acmd, job, d_up, n, *span(*((.15, .55) if rife_first else (.05, .5))), "Yapay zekâ netleştiriyor...", cwd=acwd)
                         if code != 0 or _count(d_up) < n:
                             raise RuntimeError("Yapay zekâ netleştirme başarısız: " + err[-250:])
                         cur = d_up
                     if use_face:
-                        code, err = _run_lines(face_cmd(cur, o.get("yuz_guc", 70), o.get("yuz_model") or "gfpgan"), job, *span(.5, .7), "Yüzler netleştiriliyor...")
+                        code, err = _run_lines(face_cmd(cur, o.get("yuz_guc", 70), o.get("yuz_model") or "gfpgan"), job, *span(*((.55, .7) if rife_first else (.5, .7))), "Yüzler netleştiriliyor...")
                         if code != 0:
                             raise RuntimeError("Yüz netleştirme başarısız: " + err[-250:])
                     if use_ai and (g < 100 or (use_rife and not rife_first)):

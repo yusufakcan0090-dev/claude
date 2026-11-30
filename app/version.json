@@ -1,14 +1,16 @@
 {
-  "version": "1.16.20",
+  "version": "1.16.21",
   "date": "2026-11-30",
   "notes": [
-    "Video ortasından aralık seçince ve ▶ önizlemede ilk karenin iki kez çıkıp takılması düzeltildi (Kayıpsız açıkken her 2 saniyede bir olan takılma da gitti).",
-    "\"Ara kareleri yapay zekâ ile üret\" kapalıyken FPS artırma artık gerçekten akıcı (aynı kare iki kez yazılmıyor, klasik yöntemle ara kare üretiliyor).",
-    "Yapay zekâsız (Klasik) modda aralık seçince başta oluşan küçük takılma da düzeltildi.",
-    "H.265 ve 4K üstü çıktılarda videonun son ~0,1 saniyesinin kesilmesi düzeltildi.",
-    "Dönüştür: eni ya da boyu tek sayı olan GIF'ler (ör. 321×241) artık MP4/MOV/MKV/AVI'ye çevrilebiliyor."
+    "8K gibi büyük çıktılarda FPS artırırken ilerleme çubuğunun geri gitmesi ve ilk parçada kalan sürenin olduğundan çok uzun görünmesi düzeltildi."
   ],
   "gecmis": [
+    {
+      "v": "1.16.21",
+      "notlar": [
+        "8K gibi büyük çıktılarda FPS artırırken ilerleme çubuğunun geri gitmesi ve ilk parçada kalan sürenin olduğundan çok uzun görünmesi düzeltildi."
+      ]
+    },
     {
       "v": "1.16.20",
       "notlar": [
