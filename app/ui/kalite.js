@@ -311,7 +311,7 @@
           ${o.bas || o.bit ? '<button class="btn ghost sm" data-set="tum">Tüm videoyu işle</button>' : ''}</div>
         <div class="kq-h">Ses</div>${chk('ses', 'Sesi koru')}${o.ses ? chk('ses_temizle', 'Sesteki uğultu ve cızırtıyı temizle') + chk('ses_dengele', 'Ses seviyesini dengele / yükselt') : ''}`)}
       ${grp('uzman', 'Serbest ayar (uzman)', `<small class="kq-note">İnce ayarlar. Bilmiyorsan dokunma, otomatik zaten iyisini seçer.</small>
-        <div class="kq-h">Anime motoru <span>Anime modelinde</span></div>${seg('anime_motor', [['', 'Otomatik'], ['hfa2k', 'HFA2k · çok keskin']], o.anime_motor || '')}
+        <div class="kq-h">Anime motoru <span>Anime modelinde</span></div>${seg('anime_motor', [['', 'Otomatik'], ['hfa2k', 'HFA2k · çok keskin, çok yavaş']], o.anime_motor || '')}
         <div class="kq-h">Gerçek görüntü motoru <span>Gerçek görüntü modelinde</span></div>${seg('gercek_motor', [['', 'UltraSharp'], ['nomos', 'Nomos8k · en doğal'], ['siax', 'Siax · eski video onarır'], ['lsdir', 'LSDIR+ · temiz']], o.gercek_motor || '')}
         <small class="kq-note">Önizlemede dene, en iyi görüneni seç. Her biri ilk kullanımda bir kere iner (33-67 MB).</small>
         ${img ? '' : chk('crf_ozel', 'Sıkıştırmayı kendim seçeyim (CRF)')}${!img && o.crf_ozel ? sl('crf', 'CRF: düşük = daha kaliteli, büyük dosya (0 = kayıpsız)', 0, 40, o.crf) : ''}
@@ -368,10 +368,17 @@
     if (Q.src.image) { const o = Q.opts; return o.model === 'klasik' && !o.yuz ? 'Birkaç saniyede biter.' : 'Ekran kartına göre birkaç saniye ile 1 dakika arası sürer.'; }
     const s = Q.src, o = Q.opts, d = (o.bit > o.bas ? o.bit : s.duration) - (o.bas || 0), fr = d * s.fps;
     if (o.model === 'klasik' && !o.yuz && (o.fps === 'kaynak' || !o.fps_ai)) return `İşlenecek: ${fmt(d)} · Tahmini süre: ${Math.max(1, Math.round(d / 40))} dk civarı.`;
-    const per = o.model === 'klasik' ? 0 : (o.model === 'hizli' ? .05 : o.model === 'anime_pro' ? .15 : ['ultra', 'dogal', 'hifi'].includes(o.model) ? .4 : .35) * Math.max(1, s.width * s.height / 2073600) * (() => { const d = outDims(o); return d ? Math.max(1, d[0] * d[1] / (s.width * s.height) / 4) : 1; })();
-    const rife = (o.fps !== 'kaynak' && o.fps_ai ? .03 : 0) + (o.yuz ? (o.yuz_model === 'codeformer' ? .12 : .08) : 0) + (o.kalite === 'ust' ? .04 : 0);
-    const min = Math.max(1, Math.round(fr * (per + rife) * (o.kayipsiz ? 1.3 : 1) / 60));
-    return `İşlenecek: ${fmt(d)} · Tahmini süre: ~${min} dk (ekran kartına göre değişir). Uzun videolarda önce kısa bir aralık dene.`;
+    // süre: yapay zekânın ürettiği piksel (model kendi ölçeğinde üretir: 4x modeller 2x istense de 4 kat yapar) + çıkış karelerinin
+    // filtre/ara kare/kodlama yükü. Katsayılar gerçek ölçümden (1080p→4K 60 FPS: Otomatik ~28 dk, HFA2k ~3.5 sa)
+    const dm = outDims(o) || [s.width, s.height], smp = s.width * s.height / 1e6, omp = dm[0] * dm[1] / 1e6;
+    const k = Math.max(dm[0] / s.width, dm[1] / s.height), tf = o.fps === 'kaynak' ? s.fps : o.fps === 'ozel' ? (+o.ozel_fps || s.fps) : (+o.fps || s.fps);
+    const mult = Math.max(1, tf / s.fps), ofr = fr * mult;
+    const esr = ['ultra', 'gercek', 'anime', 'dogal', 'hifi'].includes(o.model) || (o.model === 'anime_pro' && o.anime_motor === 'hfa2k');
+    const [sc, c] = o.model === 'klasik' ? [0, 0] : esr ? [4, .19] : o.model === 'anime_pro' ? [k <= 2.05 ? 2 : 3, .08] : [k <= 2.05 ? 2 : k <= 3.05 ? 3 : 4, .02];
+    const aiFr = (o.fps_ai && mult > 1.01 && dm[0] * dm[1] > 3840 * 2160) ? ofr : fr;  // 4K üstünde ara kareler de yapay zekâdan geçer
+    const sec = aiFr * smp * sc * sc * c + ofr * omp * .012 * (mult > 1.01 && !o.fps_ai ? 3 : 1) + fr * (o.yuz ? (o.yuz_model === 'codeformer' ? .12 : .08) : 0);
+    const min = Math.max(1, Math.round(sec * (o.kayipsiz ? 1.3 : 1) * (o.kalite === 'ust' ? 1.1 : 1) / 60));
+    return `İşlenecek: ${fmt(d)} · Tahmini süre: ~${min < 120 ? min + ' dk' : (min / 60).toFixed(1).replace('.', ',') + ' saat'} (ekran kartına göre değişir). Uzun videolarda önce kısa bir aralık dene.`;
   };
 
   /* --- önizleme --- */

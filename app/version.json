@@ -1,10 +1,18 @@
 {
-  "version": "1.16.22",
+  "version": "1.16.23",
   "date": "2026-11-30",
   "notes": [
-    "\"Pikselleşme ve kare kare bozulmayı gider\" artık gerçekten işe yarıyor: sıkıştırmadan kalan kare kare bloklar ve kenarlardaki kirlilik yapay zekâdan önce temizleniyor (eski yöntem çok zayıftı)."
+    "Kalite: tahmini süre artık seçilen motoru da hesaba katıyor (HFA2k gibi ağır motorlar seçilince gerçek süre görünüyor, ör. 1 dk'lık 1080p→4K 60 FPS: Otomatik ~28 dk, HFA2k ~3,5 saat).",
+    "HFA2k seçeneğinde \"çok yavaş\" uyarısı."
   ],
   "gecmis": [
+    {
+      "v": "1.16.23",
+      "notlar": [
+        "Kalite: tahmini süre artık seçilen motoru da hesaba katıyor (HFA2k gibi ağır motorlar seçilince gerçek süre görünüyor, ör. 1 dk'lık 1080p→4K 60 FPS: Otomatik ~28 dk, HFA2k ~3,5 saat).",
+        "HFA2k seçeneğinde \"çok yavaş\" uyarısı."
+      ]
+    },
     {
       "v": "1.16.22",
       "notlar": [
