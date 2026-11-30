@@ -1,7 +1,7 @@
 # B.E.K: Uygulamanın her şeyi
 
 **B.E.K** = **B**ul · **E**ditle · **K**aliteyi artır (eski adı: Kesit Stüdyosu)
-Sürüm: **1.16.19** · Tarih: 29.11.2026 · Sahibi: Yusuf Akcan (Animeci)
+Sürüm: **1.16.20** · Tarih: 30.11.2026 · Sahibi: Yusuf Akcan (Animeci)
 
 ---
 
@@ -162,6 +162,7 @@ app/
 
 ## 9. Sürüm geçmişi (özet)
 - **1.12.x:** Görev çubuğu simgesi (AppUserModelID); B.E.K adı ve "bek" logosu, BEK_Kurulum.exe; serbest büyütme (1x–4x/Özel); süper örnekleme; 4 modele inen sade model kartları; hazır ayarlar kaldırıldı; bölüm bölüm sıfırlama; canlı sıcaklık; işler sol menüde halka; FPS düşürme ve dosya adı düzeltmeleri; masaüstü simgesi yenileme
+- **1.16.20:** Parça çıkarmada -ss (f0+a)/sfps 4 haneye yuvarlanınca karenin zamanını geçiyordu: o kare atlanıp fps filtresi sonrakini iki kez yazıyordu (bas>0, önizleme klibi, kayıpsızda her parça başı). Artık -ss 1 ms erken (test: her çıkış karesi doğru kaynak karesi). fps_ai kapalı + yapay zekâ + FPS artırma: eskiden -r ile kare tekrarı; artık yazarken minterpolate (parça sonu OVERLAP kareleriyle, -frames:v ile tam sayıda kare). Klasik tek geçişte de -ss kare zamanı-1 ms. Birleştirmede -shortest kaldırıldı (kopyalanan H.265'te son ~4 kareyi kesiyordu). convert: mp4/mp4_h265/mov/mkv/avi yeniden kodlamada crop ile çift boyut (tek sayılı GIF). 150'ye yakın model/ayar kombinasyonu sahte araçlarla test edildi
 - **1.16.19:** RIFE büyük karelerde (8K, <8 GB VRAM) hata vermeden SİYAH ara kare üretiyordu (Comp_1_8K: tek kareler siyah). RIFE_MAX_PIX=4K: çıktı bundan büyükse rife_first (ara kareler kaynak boyutta, sonra yapay zekâ hepsini büyütür). _rife_black: her RIFE çalışmasından sonra 3 ara kare komşularıyla karşılaştırılır; siyahsa sıradaki model, hepsi siyahsa RifeBlack -> parça rife_first ile yeniden. RIFE_V=6. 4K ve altı çıktı birebir aynı (test edildi)
 - **1.16.18:** Otomatik güncelleme: Kalite'de bitmiş sonuç (Q.done), oynatma ya da hazırlanan önizleme klibi varken beklemez, yeniden başlatmaz
 - **1.16.17:** core.probe: dönme (side_data rotation / rotate etiketi) 90/270'te w,h yer değiştirir; SAR≠1 ise ekran genişliği; VFR (r_frame_rate > avg*1.25) ise ortalamaya en yakın standart FPS; hdr (smpte2084/arib-std-b67). enhance.src_fix: SAR kare yapılır, HDR zscale+tonemap mobius ile SDR'ye (zscale yoksa atlanır); parça çıkarmada fps=sfps (VFR'de kare sayısı doğru), önizleme ve klasik yolda da src_fix; durum.json'a wh (boyut değişirse parçalar yeniden). oynat_cmp orijinale src_fix. Kalite: başka dosya açılınca Q.done temizlenir. Dönüştür: GIF video sayılır (MP4/WEBM/MOV...)
@@ -217,7 +218,7 @@ app/
 
 ```
 B.E.K projesine devam ediyoruz. Bana "çarım 👑" diye hitap et, Türkçe ve kısa konuş.
-Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.19.
+Depo: yusufakcan0090-dev/claude, dal: kesit-studyosu. Güncel sürüm 1.16.20.
 Güncelleme: app/version.json sürüm+not → bash kur/derle.sh → commit → git push origin HEAD:kesit-studyosu (programlar kendisi günceller).
 Bilgisayarımdaki klasöre (C:\Users\yusuf\Desktop\KesitStudyosu) dosya yazma; sadece okuyabilirsin.
 Dosya yapısı ve özellikler için depodaki B.E.K_HER_SEY.md'yi oku.

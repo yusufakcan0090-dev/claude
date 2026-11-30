@@ -127,6 +127,8 @@ def build(src, dst, fmt, o, info):
         fast = ["-movflags", "+faststart"] if fmt in ("mp4", "mov") else []
         return cmd + ["-map", "0:v:0", "-map", "0:a:0?", "-c:v", "copy", *tag, *audio, *fast, str(dst)], True
     crf = CRF.get(q, 19)
+    if fmt in ("mp4", "mp4_h265", "mov", "mkv", "avi"):  # bu kodlayıcılar tek sayılı en/boy kabul etmez (ör. 321x241 GIF)
+        vf.append("crop=trunc(iw/2)*2:trunc(ih/2)*2")
     v = {"mp4": ["-c:v", "libx264", "-preset", "medium", "-crf", str(crf), "-pix_fmt", "yuv420p"],
          "mp4_h265": ["-c:v", "libx265", "-preset", "medium", "-crf", str(crf + 3), "-tag:v", "hvc1", "-pix_fmt", "yuv420p",
                       "-x265-params", "log-level=error"],

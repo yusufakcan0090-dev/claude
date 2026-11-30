@@ -1157,7 +1157,9 @@ def process(job, path, opts, resume=None):
             elif abs(tfps - sfps) > 0.01:  # FPS düşürme (ör. 30 -> 24)
                 vf.append(f"fps={_fr(tfps)}")
             from core import run_ffmpeg_progress
-            cmd = [FFMPEG, "-y", "-ss", f"{t0:.3f}", "-t", f"{dur:.3f}", "-i", str(path), "-map", "0:v:0", "-map", "0:a:0?",
+            # başlangıç kare zamanının 1 ms öncesi: arada boşluk kalırsa ilk kare iki kez yazılıyordu (takılma)
+            ss = max(0.0, round(t0 * sfps) / sfps - 0.001) if t0 > 0 else 0.0
+            cmd = [FFMPEG, "-y", "-ss", f"{ss:.4f}", "-t", f"{dur:.3f}", "-i", str(path), "-map", "0:v:0", "-map", "0:a:0?",
                    "-vf", _vf(vf), *enc, *aud, "-movflags", "+faststart", str(out)]
             job.extra["parca"] = "Klasik mod (tek geçiş)"
             code, err = run_ffmpeg_progress(cmd, dur * (yavas if out_fps else 1), lambda p: job.set(0.09 + 0.89 * p, "Kalite artırılıyor (klasik)"),
@@ -1182,6 +1184,8 @@ def process(job, path, opts, resume=None):
             ensure_tool(ai_tool(o)[0], job, 0.08, 0.09)
         g = int(o.get("ai_guc", 100))
         rife_first = use_rife and use_ai and MW * MH > RIFE_MAX_PIX
+        # "yapay zekâ ile ara kare" kapalıyken FPS artırma: klasik yöntemle ara kare (yoksa aynı kare iki kez yazılır, akıcılık artmaz)
+        minterp = mult > 1.01 and not use_rife
         save_state(0.09)
         for ci, a in enumerate(chunks):
             n = min(CH, total_frames - a)
@@ -1205,11 +1209,12 @@ def process(job, path, opts, resume=None):
                         d.mkdir()
                     job.set(lo, "Kareler çıkarılıyor...")
                     # RIFE için parçanın sonuna sonraki parçadan birkaç kare eklenir: parça geçişlerinde takılma olmaz
-                    ov = min(OVERLAP, total_frames - a - n) if use_rife else 0
-                    _ff([FFMPEG, "-y", "-ss", f"{(f0 + a) / sfps:.4f}", "-i", str(path), "-frames:v", str(n + ov), "-vf", _vf([f"fps={_fr(sfps)}"] + src_fix(info) + pre_filters(o)),
+                    ov = min(OVERLAP, total_frames - a - n) if (use_rife or minterp) else 0
+                    # başlangıç 1 ms erkene: yuvarlama karenin zamanını geçerse o kare atlanıp sonraki iki kez çıkıyordu (takılma)
+                    _ff([FFMPEG, "-y", "-ss", f"{max(0.0, (f0 + a) / sfps - 0.001):.4f}", "-i", str(path), "-frames:v", str(n + ov), "-vf", _vf([f"fps={_fr(sfps)}"] + src_fix(info) + pre_filters(o)),
                          *QV, "-start_number", "1", str(d_in / f"%08d.{X}")], job)
                     got = _count(d_in) or n
-                    ov = max(0, got - n) if use_rife else 0
+                    ov = max(0, got - n) if (use_rife or minterp) else 0
                     n = min(n, got)
                     cur = d_in
                     rate = sfps
@@ -1252,8 +1257,13 @@ def process(job, path, opts, resume=None):
                                           f"Ara kareler üretiliyor ({tfps:g} FPS)...")
                         rate = out_fps or tfps
                     job.set(lo + (hi - lo) * .92, "Video yazılıyor...")
-                    _ff([FFMPEG, "-y", "-framerate", _fr(rate), "-i", str(cur / f"%08d.{X}"), "-vf", _vf(post_filters(o, W, H) + ["scale=out_range=tv", "format=" + ("yuv420p10le" if "yuv420p10le" in enc else "yuv420p")]),
-                         *([] if use_rife else ["-r", _fr(tfps)]), *enc, str(seg)], job)
+                    mi, nf = [], []
+                    if minterp:  # parça sonundaki ek kareler geçişte takılma olmasın diye kullanılır, sonra kesilir
+                        import math
+                        mi = [f"tpad=stop_mode=clone:stop={OVERLAP}", f"minterpolate=fps={_fr(tfps)}:mi_mode=mci:mc_mode=aobmc:vsbmc=1"]  # sonda kare eksilmesin
+                        nf = ["-frames:v", str(math.ceil((a + n) * mult - 1e-6) - math.ceil(a * mult - 1e-6))]
+                    _ff([FFMPEG, "-y", "-framerate", _fr(rate), "-i", str(cur / f"%08d.{X}"), "-vf", _vf(mi + post_filters(o, W, H) + ["scale=out_range=tv", "format=" + ("yuv420p10le" if "yuv420p10le" in enc else "yuv420p")]),
+                         *([] if use_rife else ["-r", _fr(tfps)]), *nf, *enc, str(seg)], job)
                     segs.append(seg)
                     done.add(ci)
                     pc["n"] += 1
@@ -1273,7 +1283,7 @@ def process(job, path, opts, resume=None):
         job.extra["parca"] = "Birleştiriliyor"
         job.set(0.97, "Parçalar birleştiriliyor...")
         _ff([FFMPEG, "-y", "-f", "concat", "-safe", "0", "-i", str(lst), "-ss", f"{t0:.3f}", "-t", f"{dur:.3f}", "-i", str(path),
-             "-map", "0:v", "-map", "1:a?", "-c:v", "copy", *aud, "-shortest", "-movflags", "+faststart", str(out)], job)
+             "-map", "0:v", "-map", "1:a?", "-c:v", "copy", *aud, "-movflags", "+faststart", str(out)], job)  # -shortest yok: H.265'te son ~0.1 sn görüntüyü kesiyordu
         job.set(1, "Hazır! " + out.name)
         ok = True
         return {"path": str(out), "name": out.name, "src": str(path)}
