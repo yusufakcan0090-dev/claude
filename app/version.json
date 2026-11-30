@@ -1,10 +1,16 @@
 {
-  "version": "1.16.21",
+  "version": "1.16.22",
   "date": "2026-11-30",
   "notes": [
-    "8K gibi büyük çıktılarda FPS artırırken ilerleme çubuğunun geri gitmesi ve ilk parçada kalan sürenin olduğundan çok uzun görünmesi düzeltildi."
+    "\"Pikselleşme ve kare kare bozulmayı gider\" artık gerçekten işe yarıyor: sıkıştırmadan kalan kare kare bloklar ve kenarlardaki kirlilik yapay zekâdan önce temizleniyor (eski yöntem çok zayıftı)."
   ],
   "gecmis": [
+    {
+      "v": "1.16.22",
+      "notlar": [
+        "\"Pikselleşme ve kare kare bozulmayı gider\" artık gerçekten işe yarıyor: sıkıştırmadan kalan kare kare bloklar ve kenarlardaki kirlilik yapay zekâdan önce temizleniyor (eski yöntem çok zayıftı)."
+      ]
+    },
     {
       "v": "1.16.21",
       "notlar": [
