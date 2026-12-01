@@ -10,17 +10,17 @@ Otomatik görev her çalıştığında güncellenir.
 | 2026-11-09 | Pîrî Reis haritası | 1853 | 1530 | 52.4 | – | 8 | 7 | 0 |
 | 2026-11-10 | Atatürk (10 Kasım özel) | 1578 | 1410 | 52.2 | – | 1 | 3 | 1 |
 | 2026-11-11 | Son dakika: Henry Gunther | 3432 | 2478 | 62.0 | – | 2 | 5 | 1 |
-| 2026-11-13 | Rusya'nın halkları ve 21 bayrak | 6579 | 5406 | 61.9 | – | 179 | 55 | 22 |
+| 2026-11-13 | Rusya'nın halkları ve 21 bayrak | 6584 | 5411 | 61.8 | – | 179 | 55 | 22 |
 | 2026-11-16 | Vidocq | 604 | 515 | 52.9 | – | 0 | 1 | 1 |
-| 2026-11-17 | Başkurdistan bayrağı | 3760 | 2967 | 61.7 | – | 58 | 73 | 12 |
+| 2026-11-17 | Başkurdistan bayrağı | 3764 | 2967 | 61.7 | – | 58 | 73 | 12 |
 | 2026-11-18 | Köpenick Yüzbaşısı | 1190 | 1034 | 55.9 | – | 0 | 3 | 1 |
 | 2026-11-20 | Tolstoy'un kaçışı | 23 | 12 | 41.2 | – | 0 | 0 | 1 |
 | 2026-11-21 | Pilâtre de Rozier balonu | 1576 | 1396 | 51.4 | – | 0 | 1 | 1 |
-| 2026-11-23 | Tataristan / Kazan | 2027 | 1637 | 47.0 | – | 7 | 14 | 2 |
-| 2026-11-24 | Witold Pilecki | 1568 | 1362 | 52.7 | – | 19 | 11 | 2 |
-| 2026-11-25 | Saha / Yakutistan | 2368 | 1993 | 61.4 | – | 3 | 13 | 2 |
+| 2026-11-23 | Tataristan / Kazan | 2028 | 1639 | 47.0 | – | 7 | 14 | 2 |
+| 2026-11-24 | Witold Pilecki | 1569 | 1362 | 52.7 | – | 19 | 11 | 2 |
+| 2026-11-25 | Saha / Yakutistan | 2372 | 1995 | 61.4 | – | 3 | 13 | 2 |
 | 2026-11-27 | Toulon: Fransız filosu | 1825 | 1565 | 53.5 | – | 0 | 1 | 3 |
-| 2026-11-28 | Çuvaşistan | 3321 | 2549 | 55.3 | – | 9 | 45 | 10 |
+| 2026-11-28 | Çuvaşistan | 3387 | 2584 | 55.2 | – | 9 | 46 | 11 |
 
 ## Notlar / çıkarımlar
 - 2026-11-05: İki yayın var, veri az. Retention %44–50 → video ~45 sn'de tutuldu (ses 1.1x hızlandırıldı, uzun duraklar kısaltıldı). Soru ile açılan Gök Bayrak daha iyi tuttu ve 9 paylaşım aldı: açılışta doğrudan çarpıcı iddia + ilk karede büyük yazı sürdürülüyor. IGRE28 (3 sn+) verisi henüz boş.
@@ -45,3 +45,4 @@ Otomatik görev her çalıştığında güncellenir.
 - 2026-11-26: Saha 1 günde 2.005 izlenme, %61.8 retention — bayrakla açılış dersi işe yaradı (Kazan %47 idi), Başkurdistan seviyesine döndü. Pilecki 1.558 / %52.8 ama 19 paylaşım (genel konuların en çok paylaşılanı). Cuma slotu genel dünya tarihi (Pzt–Çar'da iki halk + Polonya olduğu için Fransa/WWII): yıl dönümüne denk gelen dramatik tek an → Toulon'da Fransız donanmasının kendini batırması (27 Kasım 1942). Gunther kalıbı: net saat (05.25) + tek emir ('Batırın!' x3). 34.8 sn (ses 1.05x, 565 kredi). İlk kare: "KENDİ DONANMASINI / BATIRDI"; kapak: "HİTLER FİLOYU İSTEDİ, / FRANSIZLAR BATIRDI". Gemi sayısı kaynaklarda 73/77 → '70'ten fazla'. Sıradaki halk: Çuvaşistan (Cmt ya da Pzt).
 - 2026-11-27: Saha 2 günde 2.355 izlenme / %61.3 retention — bayrakla açılan halk videoları yine en üstte (Rusya 6.6K, Başkurdistan 3.7K, Gunther 3.4K, Saha 2.4K; hepsi ~%61–62). Toulon henüz yayınlanmadı. Cmt slotu için halklar sırası #3 Çuvaşistan seçildi (bu hafta Pzt Kazan, Çar Saha → 3. halk videosu; Cuma genel olduğu için üst üste değil). Bayrak ilk karede + üstte büyük yazı ('BİR TÜRK HALKI… / AMA DİLİNİ TÜRKLER ANLAMIYOR'), kız→хӗр, kış→хӗл karşılaştırması, kapanış tartışması 'dili mi, dini mi?'. 30.4 sn (ses 1.0x, 411 kredi; metin 61 kelime). Kapak: 'BUGÜN YAŞAYAN TEK / OĞUR TÜRKÇESİ: ÇUVAŞÇA'. Tatarların da Bulgar mirası iddiası tek kaynakta kaldığı için kullanılmadı. Sıradaki halk: Tuva; Pzt slotu genel dünya tarihi olmalı (Cmt halk).
 - 2026-11-30: Çuvaşistan 2 günde 3.321 izlenme, 45 kaydetme, 10 yorum (%55.3) — halk videoları yine üstte; Toulon 1.825 / %53.5 (Batı/WWII orta grup). Pzt 30 Kasım slotu boş kaldı. Sal 1 Aralık genel dünya tarihi (Cmt halk olduğu için): yıl dönümüne denk gelen Sovyet dramatik tek an → Kirov suikastı (1 Aralık 1934). Gunther/Pilecki kalıbı: net tarih + ihanet/şüphe açısı + 'emri Stalin mi verdi?' tartışma sorusu. 32.4 sn (ses 1.0x, 488 kredi, 64 kelime). İlk kare: 'BU KURŞUN / BİR TERÖRÜ BAŞLATTI'; kapak: 'BU KURŞUNDAN SONRA / BÜYÜK TEMİZLİK BAŞLADI'. Kirov'un 17. Kongre'de Stalin'den çok oy aldığı iddiası tek kaynakta söylenti → kullanılmadı; 1 Aralık kararnamesinin ayrıntıları tek kaynakta → kullanılmadı. Sıradaki halk: Tuva (Çar ya da Cum).
+- 2026-12-01: Çuvaşistan 3 günde 3.387 izlenme, 46 kaydetme, 11 yorum (%55.2); Kirov bugün 18:00'de yayınlanacak (veri yok). Halk/bayrak videoları hâlâ en çok kaydedilen/yorumlanan grup. Çar 2 Aralık için halklar sırası #4 Tuva seçildi (Sal genel/Kirov, Cmt Çuvaş → üst üste değil). Bayrak İLK karede + görsel soru ('BU BİR HARF DEĞİL… İKİ NEHİR'), Başkurdistan/Saha tartışma kalıbı: '23 yıllık bir devlet unutulur mu?'. 35.6 sn (ses 1.0x, 487 kredi, 72 kelime). Kapak: 'TEK BOĞAZDAN İKİ SES: / BİR TÜRK HALKI, TUVALAR'. Renk anlamları kaynaklar arasında farklı (Budizm/refah) → kullanılmadı; 'sadece SSCB ve Moğolistan tanıdı' tek kaynakta (Wikipedia) → kullanılmadı; WWII bağışları (50.000 at vb.) tek kaynakta → kullanılmadı. Sıradaki halk: Adigeler; Cuma slotu genel dünya tarihi olmalı.

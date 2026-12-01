@@ -142,7 +142,7 @@ Zorunlu kalıp:
   1. ✅ Tataristan: bayrağın anlamı, Kazan, Tatarların Rusya'daki yeri (Rusya'nın 2. büyük halkı)
   2. ✅ Saha (Yakutistan): dünyanın en soğuk şehri/yerleşimleri, beyaz güneşli bayrak
   3. ✅ Çuvaşistan: bugün yaşayan tek Oğur Türkçesi, bayraktaki hayat ağacı
-  4. Tuva: gırtlak ezgisi (höömey), Moğolistan sınırındaki Türkler
+  4. ✅ Tuva: gırtlak ezgisi (höömey), Moğolistan sınırındaki Türkler
   5. Adigeler: ilginç gelenekleri, 12 yıldızlı bayrak
   6. Dağıstan: tek cumhuriyette 30'dan fazla halk
   7. Kalmukya: Avrupa'nın tek Budist halkı
